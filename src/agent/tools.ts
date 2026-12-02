@@ -11,7 +11,9 @@ import type Database from "better-sqlite3";
 import {
   addObligation,
   audit,
+  cancelJob,
   cancelObligation,
+  resetPayee,
   changeObligationAmount,
   createInvite,
   createJob,
@@ -153,6 +155,29 @@ export const TOOL_SPECS: ToolSpec[] = [
       type: "object",
       properties: { job_id: { type: "integer" }, name: { type: "string" } },
       required: ["job_id", "name"],
+    },
+  },
+  {
+    name: "reset_payee",
+    description:
+      "Clear a payee's saved wallet, currency, approval and linked Telegram account so they start clean (e.g. an old test wallet). Their name and past payouts stay. Only after the manager clearly asks for it. Afterwards, collect fresh details (invite_payee or set_payee_details) and ask for approval again.",
+    input_schema: {
+      type: "object",
+      properties: { name: { type: "string" } },
+      required: ["name"],
+    },
+  },
+  {
+    name: "cancel_job",
+    description:
+      "Cancel a whole job: everything not yet paid is cancelled and the job disappears from lists; payouts already sent stay as history. Only call after the manager has clearly confirmed in this conversation that they want THIS job cancelled; if unsure which job or whether they mean it, ask first.",
+    input_schema: {
+      type: "object",
+      properties: {
+        job_id: { type: "integer" },
+        manager_confirmation: { type: "string", description: "The manager's own words confirming the cancellation, quoted" },
+      },
+      required: ["job_id", "manager_confirmation"],
     },
   },
   {
@@ -312,6 +337,17 @@ export async function runTool(ctx: ToolContext, name: string, input: Input): Pro
     case "remove_team_member": {
       const n = cancelObligation(db, userId, need(int(input, "job_id"), "job_id"), need(str(input, "name"), "name"));
       return { removed: n };
+    }
+
+    case "reset_payee": {
+      const r = resetPayee(db, userId, need(str(input, "name"), "name"));
+      return { reset: true, old_wallet_removed: r.hadWallet, next: "Send a fresh invite_payee link or set new details, then request approval." };
+    }
+
+    case "cancel_job": {
+      need(str(input, "manager_confirmation"), "manager_confirmation");
+      const r = cancelJob(db, userId, need(int(input, "job_id"), "job_id"));
+      return { cancelled: true, unpaid_lines_cancelled: r.cancelled, already_paid_kept: r.alreadyPaid };
     }
 
     case "record_client_payment": {

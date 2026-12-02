@@ -96,6 +96,35 @@ export function revokePayeeApproval(db: DB, collaboratorId: number) {
   ).run(collaboratorId);
 }
 
+/**
+ * Wipes a payee's saved payment details (wallet, currency, approval, linked Telegram account and
+ * invite link) so they start clean; their name and past payouts stay. Refused mid-payout.
+ */
+export function resetPayee(db: DB, userId: number, name: string): { id: number; hadWallet: string | null } {
+  const c = db
+    .prepare("SELECT id, wallet_address FROM collaborators WHERE user_id = ? AND lower(name) = lower(?)")
+    .get(userId, name.trim()) as { id: number; wallet_address: string | null } | undefined;
+  if (!c) throw new Error(`You don't have a payee called ${name}`);
+  const inFlight = db
+    .prepare(
+      `SELECT 1 FROM payments p JOIN obligations o ON o.id = p.obligation_id
+       WHERE o.collaborator_id = ? AND p.status = 'pending' LIMIT 1`,
+    )
+    .get(c.id);
+  if (inFlight) throw new Error(`A payout to ${name} is in progress; wait for it to finish first`);
+  revokePayeeApproval(db, c.id);
+  db.prepare(
+    `UPDATE collaborators SET wallet_address = NULL, currency = NULL, currency_source = NULL,
+       telegram_id = NULL, invite_token = NULL WHERE id = ?`,
+  ).run(c.id);
+  db.prepare(
+    `UPDATE payout_batches SET status = 'stale' WHERE status = 'open'
+     AND job_id IN (SELECT job_id FROM obligations WHERE collaborator_id = ?)`,
+  ).run(c.id);
+  audit(db, { userId, kind: "held", summary: `Cleared ${name}'s saved payment details; they need to be set and approved again`, neededApproval: true });
+  return { id: c.id, hadWallet: c.wallet_address };
+}
+
 export function normaliseWallet(w: string): string {
   if (!isAddress(w)) throw new Error(`"${w}" is not a valid wallet address`);
   return getAddress(w);
@@ -411,6 +440,37 @@ export function cancelObligation(db: DB, userId: number, jobId: number, name: st
   }
   audit(db, { userId, jobId, kind: "understood", summary: `Removed ${name} from the job` });
   return rows.length;
+}
+
+/**
+ * Cancels a whole job: everything not yet paid is cancelled, payouts already sent stay as history,
+ * and any Pay button still open for the job is made stale so it pays nothing.
+ * Refused while a payout is in flight.
+ */
+export function cancelJob(db: DB, userId: number, jobId: number): { cancelled: number; alreadyPaid: number } {
+  const job = ownJob(db, userId, jobId) as { status: string };
+  if (job.status === "cancelled") throw new Error(`Job #${jobId} is already cancelled`);
+  const inFlight = db
+    .prepare(
+      `SELECT 1 FROM payments p JOIN obligations o ON o.id = p.obligation_id
+       WHERE o.job_id = ? AND p.status = 'pending' LIMIT 1`,
+    )
+    .get(jobId);
+  if (inFlight) throw new Error(`A payout on job #${jobId} is in progress; wait for it to finish before cancelling`);
+  const tx = db.transaction(() => {
+    const open = db.prepare("SELECT id FROM obligations WHERE job_id = ? AND status = 'open'").all(jobId) as { id: number }[];
+    for (const r of open) {
+      db.prepare("DELETE FROM payments WHERE obligation_id = ? AND status IN ('held','approved','proposed','failed')").run(r.id);
+      db.prepare("UPDATE obligations SET status = 'cancelled' WHERE id = ?").run(r.id);
+    }
+    const paid = (db.prepare("SELECT COUNT(*) AS n FROM obligations WHERE job_id = ? AND status = 'paid'").get(jobId) as { n: number }).n;
+    db.prepare("UPDATE payout_batches SET status = 'stale' WHERE job_id = ? AND status = 'open'").run(jobId);
+    db.prepare("UPDATE jobs SET status = 'cancelled' WHERE id = ?").run(jobId);
+    return { cancelled: open.length, alreadyPaid: paid };
+  });
+  const out = tx();
+  audit(db, { userId, jobId, kind: "understood", summary: `Cancelled the job (${out.cancelled} unpaid line(s) cancelled, ${out.alreadyPaid} already paid kept)` });
+  return out;
 }
 
 /** Everything still owed, across all of a manager's jobs. */

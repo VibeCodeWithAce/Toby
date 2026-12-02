@@ -110,6 +110,10 @@ bot.command(
         if (payeeRows(ctx.from.id).length) return payeeStatusReply(ctx);
         return ctx.reply("This invite link isn't valid any more. Ask your manager for a new one.");
       }
+      // One Telegram account is one payee per manager: drop any older link (e.g. a test payee on this phone).
+      db.prepare(
+        "UPDATE collaborators SET telegram_id = NULL WHERE telegram_id = ? AND id != ? AND user_id = (SELECT user_id FROM collaborators WHERE id = ?)",
+      ).run(String(ctx.from.id), c.id, c.id);
       db.prepare("UPDATE collaborators SET telegram_id = ?, invite_token = NULL WHERE id = ?").run(String(ctx.from.id), c.id);
       return ctx.reply(`Hi ${c.name}! You've been added to a payroll.\n\nHow would you like to be paid?`, {
         reply_markup: currencyButtons(),

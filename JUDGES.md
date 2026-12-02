@@ -110,6 +110,6 @@ To check the code: `ATTRIBUTION_CODE=celo_test1234 npm test` (38 tests, no netwo
 
 ## Honest limits
 
-See the README's [Known limits](README.md#known-limits): single manager run locally; recipient
+See the README's [Known limits](README.md#known-limits): the hosted bot pays from Toby's wallet, with other accounts in demo mode until the signing page in [Many managers, one bot](README.md#many-managers-one-bot) is live; recipient
 limits enforced by the app plus Toby's approval, not onchain; reported client payments are on
 Toby's word; the owner key is a local file in this demo, where real managers would use a passkey.

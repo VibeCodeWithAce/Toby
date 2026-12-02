@@ -60,6 +60,28 @@ Toby (Telegram) ──▶ AI agent (Claude) ──▶ job engine (rules, approva
   Altana SDK 1.2.0's `appCode`; we check each one with `@celo/attribution-tags` 0.7.0.
 - **Agent identity:** ERC-8004 agent #10171 on Celo, registered by the Altana SDK at grant time.
 
+## Many managers, one bot
+
+Every manager runs on their own wallet and their own capped agent key. toby. never pools money or
+pays one manager's team from another's wallet.
+
+1. **Start in Telegram.** Anyone can message [@TobyAgntBot](https://t.me/TobyAgntBot) and run the
+   whole flow (jobs, team, invites, approvals, Pay). Until a wallet is connected, Pay shows exactly
+   what would be sent and moves nothing.
+2. **Connect a wallet.** toby. sends a one-time link to a signing page. The manager creates an
+   Altana passkey wallet there (`createPasskeyWallet`). The passkey stays on their device; toby.
+   never sees it.
+3. **Set the agent's limits.** On the same page the manager approves the agent key's weekly USD₮
+   and naira caps, allowed contracts and expiry (`grantSession`). Each manager gets their own agent
+   key, stored encrypted and tied to their Telegram account. It's granted with `register: false`,
+   so the wallet itself enforces the caps and expiry, and the manager pays the one-time KeyStore fee
+   once (for the wallet), not twice.
+4. **Fund it.** USD₮ for payroll, plus CELO for the wallet's one-time KeyStore registration.
+5. **Pay.** Same approvals, same frozen Pay buttons; payouts come only from that manager's wallet.
+   Jobs, teams, payees and history are already kept separate per Telegram account.
+6. **Renew or stop.** One passkey tap on the signing page renews the key or revokes it; a revoked
+   key is refused on Celo, as shown on mainnet ([evidence](JUDGES.md#altana-revoke)).
+
 ## Layout
 
 | Path | What |
@@ -145,9 +167,8 @@ npm run typecheck
 
 Honest status as of 1 Dec 2026.
 
-- **One paying manager.** The bot pays from one wallet (Toby's, in `.secrets/`). Anyone else who
-  messages it gets demo mode: the full flow, with Pay simulated. Multi-manager onboarding (a browser page where a manager creates a passkey wallet,
-  approves the agent's limits, renews and revokes) is designed but not built.
+- **Connected wallets.** The hosted bot pays from Toby's wallet; other accounts run in demo mode
+  until the signing page (see [Many managers, one bot](#many-managers-one-bot)) is live.
 - **Recipient limits are app-level.** Enforced by the engine plus Toby's approval, not onchain
   (see Safety). The agent's key may also approve USD₮ for any spender and call Textile's reactor,
   which the naira swap needs; Altana's call permissions can't restrict those arguments.
@@ -159,13 +180,14 @@ Honest status as of 1 Dec 2026.
   machine (read only by owner commands). Real managers would sign with a passkey in their browser.
 - Textile's minimum is about $1 (≈ ₦1,440); smaller naira payouts are held.
 - Bank cash-out from cNGN isn't available on Celo yet; payees cash out through an exchange.
-- Altana KeyStore registration costs CELO once per wallet and once per agent key (~8.6 CELO each).
+- Altana KeyStore registration costs about 8.6 CELO per key. Our two agent keys were registered
+  (`register: true`, so third parties can check them, as in the revoke evidence); new managers'
+  keys skip it and pay only the wallet's own registration.
 
 ## Roadmap
 
-1. Browser signing page: passkey wallet, approve limits, renew, revoke, in two taps.
-2. Hosted, multi-manager bot with encrypted per-manager keys.
-3. Automatic detection of client payments.
-4. Onchain payroll contract (payee, amount, rate floor) under the agent's key.
-5. Pricing: 0.5% of each payroll run, taken in USD₮.
-6. A small fine-tuned model trained on consented Toby's Agent conversations, for lower cost.
+1. Signing page and per-manager agent keys (see [Many managers, one bot](#many-managers-one-bot)).
+2. Automatic detection of client payments.
+3. Onchain payroll contract (payee, amount, rate floor) under the agent's key.
+4. Pricing: 0.5% of each payroll run, taken in USD₮.
+5. A small fine-tuned model trained on consented Toby's Agent conversations, for lower cost.

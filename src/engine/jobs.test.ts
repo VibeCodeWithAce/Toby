@@ -5,6 +5,11 @@ import {
   addObligation,
   approveCollaborator,
   approveRules,
+  cancelJob,
+  resetPayee,
+  claimPayoutBatch,
+  createPayoutBatch,
+  listJobs,
   createJob,
   ensureUser,
   missingForApproval,
@@ -92,4 +97,34 @@ test("an unmatched client payment is held, not guessed", () => {
 test("an invalid wallet is refused", () => {
   const { db, userId } = setup();
   assert.throws(() => upsertCollaborator(db, userId, { name: "X", wallet: "0x123" }), /not a valid wallet/);
+});
+
+test("cancelling a job cancels what's unpaid, kills its open Pay button and hides it", () => {
+  const { db, userId, jobId } = setup();
+  const ada = upsertCollaborator(db, userId, { name: "Ada", wallet: ADA, currency: "USDT", source: "manager" });
+  approveCollaborator(db, ada);
+  addObligation(db, jobId, { collaboratorId: ada, amount: toAtomic("40", "USDT"), currency: "USDT" });
+  approveRules(db, jobId);
+  recordClientPayment(db, userId, { amount: toAtomic("1000", "USDT"), txHash: "0xabc" });
+  releaseHeld(db, jobId);
+  const { batchId } = createPayoutBatch(db, userId, jobId);
+
+  const r = cancelJob(db, userId, jobId);
+  assert.equal(r.cancelled, 1);
+  assert.equal(claimPayoutBatch(db, userId, batchId).ok, false);
+  assert.equal(listJobs(db, userId).length, 0);
+  assert.throws(() => cancelJob(db, userId, jobId), /already cancelled/);
+  assert.throws(() => cancelJob(db, userId + 99, jobId), /don't have/);
+});
+
+test("resetting a payee wipes their old wallet and approval but keeps the name", () => {
+  const { db, userId, jobId } = setup();
+  const m = upsertCollaborator(db, userId, { name: "Michiie", wallet: ADA, currency: "USDT", source: "manager" });
+  approveCollaborator(db, m);
+  addObligation(db, jobId, { collaboratorId: m, amount: toAtomic("4", "USDT"), currency: "USDT" });
+  resetPayee(db, userId, "michiie");
+  const row = db.prepare("SELECT wallet_address, currency, approved_by_manager FROM collaborators WHERE id = ?").get(m) as Record<string, unknown>;
+  assert.deepEqual(row, { wallet_address: null, currency: null, approved_by_manager: 0 });
+  assert.equal(upsertCollaborator(db, userId, { name: "Michiie" }), m);
+  assert.throws(() => resetPayee(db, userId, "Nobody"), /don't have a payee/);
 });
