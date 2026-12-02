@@ -1,0 +1,31 @@
+{
+  "wallet": "0x36C696e12A9343d193Dc446B76c77f601bC95cb4",
+  "agentKeyAddress": "0x6326C35AaB894f30B1DeC28BF8Ed25625B3DC16B",
+  "keyId": "0x768d5a1141015a775d4cf21c22585f8f755bae48b397962fd79e3766263983dc",
+  "expires": "2026-12-01T15:38:29.000Z (Lagos 01/12/2026, 16:38:29)",
+  "checkedAt": "2026-11-29T20:00:35.000Z (Lagos 29/11/2026, 21:00:35)",
+  "testPayment": {
+    "payee": "0x36C696e12A9343d193Dc446B76c77f601bC95cb4",
+    "amount": "$0.01"
+  },
+  "validBefore": true,
+  "beforeRevokePaymentTx": "0xdefc1387802ab7ee2d13c833959ce449ee9df7599fca337375e4127615f7eba3",
+  "revokeStatus": "revoked",
+  "revokeTx": "0x8e28ba3c3b6b15956b33d9f47be37ed0733e99f22aa5ead746e5dbc56208dde7",
+  "validAfter": false,
+  "afterRevoke": {
+    "refused": true,
+    "error": "Key hash 0x999a4a01a293dd78010b28922a976e958e41210f46daa9a0a93c04a71d991d8d is unknown. Try again; the debug log has the whole failure."
+  },
+  "balancesAroundRefusedAttempt": {
+    "payeeUsdt": {
+      "before": "$2.82",
+      "after": "$2.82"
+    },
+    "walletUsdt": {
+      "before": "$2.82",
+      "after": "$2.82"
+    },
+    "unchanged": true
+  }
+}

@@ -1,0 +1,6 @@
+node_modules
+.env
+.env.owner
+.secrets/
+*.db
+*.db-*

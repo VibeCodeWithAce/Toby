@@ -1,0 +1,37 @@
+{
+  "name": "tobys-agent",
+  "version": "0.1.0",
+  "description": "Telegram AI operations manager: jobs, team payroll in cNGN/USDT on Celo, budgets",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "poc": "tsx scripts/poc.ts",
+    "bot": "tsx src/bot/main.ts",
+    "db:init": "tsx scripts/init-db.ts",
+    "test": "tsx --test src/*.test.ts src/**/*.test.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@altananetwork/sdk": "^1.2.0",
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@celo/attribution-tags": "^0.7.0",
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^18.0.10",
+    "grammy": "^1.48.0",
+    "viem": "^2.58.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.11",
+    "solc": "^0.8.24",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}

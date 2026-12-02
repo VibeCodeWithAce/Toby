@@ -1,0 +1,13 @@
+{
+  "tx": "0x880f3e9adfa1805ea39bb51d716fea891f79d975b7d1b8e0340c0d1a0c1da90a",
+  "wallet": "0x36C696e12A9343d193Dc446B76c77f601bC95cb4",
+  "agentKeyAddress": "0x8a810AfE9F9f7C3AEe1bb001b33Db1F115271027",
+  "keyId": "0xea4889a1183c7dbddd6730b4e152d2b9e3e955ce346a5c6155595832c60c8816",
+  "expires": "2026-12-06T20:03:29.000Z (Lagos 06/12/2026, 21:03:29)",
+  "caps": {
+    "usdtPerWeek": "$1,000",
+    "cngnPerWeek": "₦500,000"
+  },
+  "allowed": "USD₮ approve, Textile reactor, USD₮/cNGN transfers",
+  "validOnchain": true
+}
