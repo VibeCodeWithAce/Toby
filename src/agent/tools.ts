@@ -13,6 +13,8 @@ import {
   audit,
   cancelJob,
   cancelObligation,
+  createApprovalBatch,
+  payeeApprovalState,
   resetPayee,
   changeObligationAmount,
   createInvite,
@@ -43,6 +45,7 @@ type DB = Database.Database;
 /** A button the bot shows Toby. Only his tap performs it. */
 export type PendingAction =
   | { kind: "approve_payee"; collaboratorId: number; label: string }
+  | { kind: "approve_payees"; batchId: number; label: string }
   | { kind: "approve_job"; jobId: number; label: string }
   | { kind: "pay"; batchId: number; label: string };
 
@@ -218,13 +221,13 @@ export const TOOL_SPECS: ToolSpec[] = [
   {
     name: "request_approval",
     description:
-      "Ask the manager to approve something with a button. kind=payee adds a team member to payroll (also needed again after their wallet or currency changes). kind=job_rules approves a job's payment rules, or on an already-approved job, the amounts added or changed since. You cannot approve on the manager's behalf.",
+      "Ask the manager to approve something with a button. kind=payee shows ONE button that approves every payee whose wallet and currency are in but who isn't approved yet (on job_id if given, otherwise on all open jobs), and lists who is still waiting for details; also needed again after a wallet or currency changes. kind=job_rules approves a job's payment rules, or on an already-approved job, the amounts added or changed since. You cannot approve on the manager's behalf.",
     input_schema: {
       type: "object",
       properties: {
         kind: { type: "string", enum: ["payee", "job_rules"] },
-        name: { type: "string", description: "For kind=payee" },
-        job_id: { type: "integer", description: "For kind=job_rules" },
+        name: { type: "string", description: "Optional for kind=payee: someone the manager asked about" },
+        job_id: { type: "integer", description: "Required for kind=job_rules; optional for kind=payee" },
       },
       required: ["kind"],
     },
@@ -451,17 +454,29 @@ export async function runTool(ctx: ToolContext, name: string, input: Input): Pro
     case "request_approval": {
       const kind = need(str(input, "kind"), "kind");
       if (kind === "payee") {
-        const c = findCollaborator(db, userId, need(str(input, "name"), "name"));
-        if (!c) throw new Error("No team member with that name");
-        if (c.approved_by_manager) return { already_approved: true };
-        const gaps = [!c.wallet_address && "their wallet", !c.currency && "how they want to be paid"].filter(Boolean);
-        if (gaps.length) return { cannot_ask_yet: `Still need ${gaps.join(" and ")} for ${c.name}` };
-        ctx.actions.push({
-          kind: "approve_payee",
-          collaboratorId: c.id,
-          label: `✅ Approve ${c.name} (${word(c.currency!)}, ${c.wallet_address!.slice(0, 6)}…${c.wallet_address!.slice(-4)})`,
-        });
-        return { button_shown: true, tell_manager: "Tap the button to approve." };
+        const jobId = int(input, "job_id");
+        if (jobId) ownJob(db, userId, jobId);
+        const name = str(input, "name");
+        const asked = name ? findCollaborator(db, userId, name) : undefined;
+        if (name && !asked) throw new Error(`No team member called ${name}`);
+        const st = payeeApprovalState(db, userId, jobId ? [jobId] : undefined);
+        const waiting = st.waiting.map((w) => `${w.name} (needs ${w.missing.join(" and ")})`);
+        if (!st.ready.length) {
+          return {
+            button_shown: false,
+            nobody_ready: true,
+            already_approved: asked?.approved_by_manager ? asked.name : undefined,
+            still_waiting: waiting,
+          };
+        }
+        const { batchId, label } = createApprovalBatch(db, userId, st.ready);
+        ctx.actions.push({ kind: "approve_payees", batchId, label });
+        return {
+          button_shown: true,
+          approving: st.ready.map((r) => `${r.name}: ${word(r.currency)}, ${r.wallet.slice(0, 6)}…${r.wallet.slice(-4)}`),
+          still_waiting: waiting,
+          tell_manager: "One tap approves everyone listed on the button.",
+        };
       }
       if (kind === "job_rules") {
         const jobId = need(int(input, "job_id"), "job_id");

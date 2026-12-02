@@ -6,6 +6,9 @@ import {
   approveCollaborator,
   approveRules,
   cancelJob,
+  claimApprovalBatch,
+  createApprovalBatch,
+  payeeApprovalState,
   resetPayee,
   claimPayoutBatch,
   createPayoutBatch,
@@ -127,4 +130,24 @@ test("resetting a payee wipes their old wallet and approval but keeps the name",
   assert.deepEqual(row, { wallet_address: null, currency: null, approved_by_manager: 0 });
   assert.equal(upsertCollaborator(db, userId, { name: "Michiie" }), m);
   assert.throws(() => resetPayee(db, userId, "Nobody"), /don't have a payee/);
+});
+
+test("a batch Approve button skips anyone whose wallet changed after it was made", () => {
+  const { db, userId, jobId } = setup();
+  const a = upsertCollaborator(db, userId, { name: "Ada", wallet: ADA, currency: "CNGN", source: "payee" });
+  const t = upsertCollaborator(db, userId, { name: "Tunde", wallet: TUNDE, currency: "USDT", source: "payee" });
+  addObligation(db, jobId, { collaboratorId: a, amount: toAtomic("6000", "CNGN"), currency: "CNGN" });
+  addObligation(db, jobId, { collaboratorId: t, amount: toAtomic("4", "USDT"), currency: "USDT" });
+  const st = payeeApprovalState(db, userId, [jobId]);
+  assert.equal(st.ready.length, 2);
+  const { batchId, label } = createApprovalBatch(db, userId, st.ready);
+  assert.match(label, /Approve 2: Ada, Tunde/);
+  upsertCollaborator(db, userId, { name: "Tunde", wallet: "0x4444444444444444444444444444444444444444", source: "payee" });
+  const r = claimApprovalBatch(db, userId, batchId);
+  assert.ok(r.ok);
+  if (r.ok) {
+    assert.deepEqual(r.approved, ["Ada"]);
+    assert.equal(r.skipped[0]!.name, "Tunde");
+  }
+  assert.equal(claimApprovalBatch(db, userId, batchId).ok, false, "a used button can't be reused");
 });

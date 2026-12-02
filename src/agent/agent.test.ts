@@ -71,7 +71,7 @@ test("the AI can only request approvals and payments; nothing happens until a bu
   assert.ok(early.cannot_ask_yet.some((g) => g.includes("approval to add Ada")));
 
   await runTool(ctx, "request_approval", { kind: "payee", name: "Ada" });
-  assert.equal(ctx.actions[0]!.kind, "approve_payee");
+  assert.equal(ctx.actions[0]!.kind, "approve_payees");
   const ada = db.prepare("SELECT approved_by_manager FROM collaborators WHERE name = 'Ada'").get() as { approved_by_manager: number };
   assert.equal(ada.approved_by_manager, 0, "requesting is not approving");
 
@@ -356,4 +356,18 @@ test("wallet balance: shows USD₮, cNGN, CELO and whether everyone owed is cove
 test("demo accounts are told Pay is simulated; the owner's prompt has no demo rule", () => {
   assert.match(systemPrompt("2026-12-02", "Judge", true), /DEMO ACCOUNT/);
   assert.doesNotMatch(systemPrompt("2026-12-02", "Toby", false), /DEMO ACCOUNT/);
+});
+
+test("one Approve button covers everyone ready; people missing details are listed, not included", async () => {
+  const { ctx } = setup();
+  await runTool(ctx, "create_job", { client_name: "Launch kit", budget_usd: "20" });
+  for (const [name, amt, cur] of [["Soa", "8", "usd"], ["Dayo", "7000", "naira"], ["Michiie", "4", "usd"]]) {
+    await runTool(ctx, "add_team_member", { job_id: 1, name, amount: amt, amount_currency: cur });
+  }
+  await runTool(ctx, "set_payee_details", { name: "Soa", currency: "usd", currency_evidence: "USD", wallet: WALLET });
+  await runTool(ctx, "set_payee_details", { name: "Dayo", currency: "naira", currency_evidence: "naira", wallet: "0x3333333333333333333333333333333333333333" });
+  const r = (await runTool(ctx, "request_approval", { kind: "payee", job_id: 1 })) as { approving: string[]; still_waiting: string[] };
+  assert.equal(ctx.actions.length, 1, "one button, not one per person");
+  assert.equal(r.approving.length, 2);
+  assert.ok(r.still_waiting.some((w) => w.startsWith("Michiie")));
 });

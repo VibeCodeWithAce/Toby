@@ -24,6 +24,11 @@ import {
   addObligation,
   approveCollaborator,
   approveRules,
+  claimApprovalBatch,
+  createApprovalBatch,
+  listJobs,
+  payeeApprovalState,
+  unapprovedAmounts,
   createInvite,
   createJob,
   ensureUser,
@@ -155,6 +160,40 @@ async function payeeStatusReply(ctx: any) {
   );
 }
 
+/** "Ready to approve" message + one button for everyone ready on these jobs (or all open jobs). */
+function payeeApprovalOffer(userId: number, jobIds?: number[]) {
+  const st = payeeApprovalState(db, userId, jobIds);
+  const lines: string[] = [];
+  let keyboard: InlineKeyboard | undefined;
+  if (st.ready.length) {
+    const { batchId, label } = createApprovalBatch(db, userId, st.ready);
+    lines.push(
+      `Ready to add to payroll: ${st.ready
+        .map((r) => `${r.name} (${r.currency === "CNGN" ? "naira" : "USD₮"}, ${r.wallet.slice(0, 6)}…${r.wallet.slice(-4)})`)
+        .join(", ")}.`,
+    );
+    keyboard = new InlineKeyboard().text(label, `pa:${batchId}`);
+  }
+  if (st.waiting.length) lines.push(`Still waiting on: ${st.waiting.map((w) => `${w.name} (${w.missing.join(" and ")})`).join(", ")}.`);
+  return { lines, keyboard, jobIds: st.jobIds };
+}
+
+/** After payees are approved: who's still waiting, and an Approve button for any job that's now fully ready. */
+function afterPayeeApproval(userId: number) {
+  const st = payeeApprovalState(db, userId);
+  const lines: string[] = [];
+  if (st.waiting.length) lines.push(`Still waiting on: ${st.waiting.map((w) => `${w.name} (${w.missing.join(" and ")})`).join(", ")}.`);
+  let keyboard: InlineKeyboard | undefined;
+  for (const j of listJobs(db, userId)) {
+    if (missingForApproval(db, j.id).length) continue;
+    if (j.status !== "draft" && !unapprovedAmounts(db, j.id).length) continue;
+    keyboard ??= new InlineKeyboard();
+    keyboard.text(`✅ Approve ${j.status === "draft" ? "payment rules" : "changes"}: ${j.client_name}`.slice(0, 64), `aj:${j.id}`).row();
+  }
+  if (keyboard) lines.push("Everyone on the job below is set. Approve its payment rules:");
+  return { lines, keyboard };
+}
+
 /** Saves what a payee confirmed; when they're complete, tells their manager and offers the Approve button. */
 async function savePayee(ctx: any, update: { currency?: Currency; wallet?: string }) {
   const rows = payeeRows(ctx.from.id);
@@ -173,18 +212,16 @@ async function savePayee(ctx: any, update: { currency?: Currency; wallet?: strin
     }`;
     noteEvent(db, manager.telegram_id, `${r.name} updated their own details through the invite: ${detail}.`);
     if (becameComplete) {
-      const approved = (db.prepare("SELECT approved_by_manager FROM collaborators WHERE id = ?").get(r.id) as { approved_by_manager: number })
-        .approved_by_manager;
+      // One button for everyone now ready on this payee's jobs, sent with the notification itself.
+      const theirJobs = (
+        db.prepare("SELECT DISTINCT job_id FROM obligations WHERE collaborator_id = ? AND status = 'open'").all(r.id) as { job_id: number }[]
+      ).map((x) => x.job_id);
+      const offer = payeeApprovalOffer(r.user_id, theirJobs.length ? theirJobs : undefined);
+      const head = lostApproval
+        ? `${r.name} changed their payout details: ${detail}. They're off payroll until you approve the new details.`
+        : `${r.name} confirmed their details through the invite: ${detail}.`;
       await bot.api
-        .sendMessage(
-          manager.telegram_id,
-          lostApproval
-            ? `${r.name} changed their payout details: ${detail}. They're off payroll until you approve the new details.`
-            : `${r.name} confirmed their details: ${detail}.${approved ? "" : " Add them to payroll?"}`,
-          {
-            reply_markup: approved ? undefined : new InlineKeyboard().text(`✅ Approve ${r.name}`, `ap:${r.id}`),
-          },
-        )
+        .sendMessage(manager.telegram_id, [head, ...offer.lines].join("\n"), { reply_markup: offer.keyboard })
         .catch((e) => console.error("couldn't notify manager", e));
     }
   }
@@ -414,7 +451,14 @@ function keyboard(actions: PendingAction[]) {
   if (!actions.length) return undefined;
   const kb = new InlineKeyboard();
   for (const a of actions) {
-    const data = a.kind === "approve_payee" ? `ap:${a.collaboratorId}` : a.kind === "approve_job" ? `aj:${a.jobId}` : `pb:${a.batchId}`;
+    const data =
+      a.kind === "approve_payee"
+        ? `ap:${a.collaboratorId}`
+        : a.kind === "approve_payees"
+          ? `pa:${a.batchId}`
+          : a.kind === "approve_job"
+            ? `aj:${a.jobId}`
+            : `pb:${a.batchId}`;
     kb.text(a.label, data).row();
   }
   return kb;
@@ -459,7 +503,7 @@ bot.callbackQuery(/^pay:\d+$/, async (ctx) => {
   return ctx.reply("That Pay button is from an older version and is out of date. Ask me to get payroll ready again.");
 });
 bot.callbackQuery(
-  /^(ap|aj|pb):(\d+)$/,
+  /^(ap|pa|aj|pb):(\d+)$/,
   safe(async (ctx) => {
     const [, kind, idStr] = ctx.match as RegExpMatchArray;
     const id = Number(idStr);
@@ -473,6 +517,16 @@ bot.callbackQuery(
       approveCollaborator(db, c.id);
       noteEvent(db, chatId, `Manager tapped Approve: ${c.name} is approved for payroll.`);
       return ctx.reply(`${c.name} is approved for payroll ✅`);
+    }
+    if (kind === "pa") {
+      const r = claimApprovalBatch(db, userId, id);
+      if (!r.ok) return ctx.reply(r.reason);
+      const lines: string[] = [];
+      if (r.approved.length) lines.push(`Approved for payroll ✅ ${r.approved.join(", ")}`);
+      for (const s of r.skipped) lines.push(`Not approved: ${s.name}, ${s.reason}. Ask me to show the Approve button again.`);
+      noteEvent(db, chatId, `Manager tapped Approve: ${r.approved.join(", ") || "nobody"} approved for payroll.${r.skipped.length ? ` Skipped: ${r.skipped.map((s) => s.name).join(", ")}.` : ""}`);
+      const next = afterPayeeApproval(userId);
+      return ctx.reply([...lines, ...next.lines].join("\n"), { reply_markup: next.keyboard });
     }
     if (kind === "aj") {
       const job = ownJob(db, userId, id);

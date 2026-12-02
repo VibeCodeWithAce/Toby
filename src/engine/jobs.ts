@@ -473,6 +473,81 @@ export function cancelJob(db: DB, userId: number, jobId: number): { cancelled: n
   return out;
 }
 
+// ---- payee approvals: one button for everyone who's ready ----
+
+export type ApprovalItem = { id: number; name: string; wallet: string; currency: Currency };
+
+/**
+ * Payees on open jobs (one job, or all of the manager's) split into those ready for approval
+ * (wallet and currency in, not yet approved) and those still missing details.
+ */
+export function payeeApprovalState(db: DB, userId: number, jobIds?: number[]) {
+  const rows = db
+    .prepare(
+      `SELECT DISTINCT c.id, c.name, c.wallet_address, c.currency, c.approved_by_manager, o.job_id
+       FROM obligations o JOIN collaborators c ON c.id = o.collaborator_id JOIN jobs j ON j.id = o.job_id
+       WHERE j.user_id = ? AND o.status = 'open' AND j.status != 'cancelled' ORDER BY c.name`,
+    )
+    .all(userId) as { id: number; name: string; wallet_address: string | null; currency: Currency | null; approved_by_manager: number; job_id: number }[];
+  const inScope = jobIds ? rows.filter((r) => jobIds.includes(r.job_id)) : rows;
+  const ready = new Map<number, ApprovalItem>();
+  const waiting = new Map<number, { name: string; missing: string[] }>();
+  for (const r of inScope) {
+    if (r.approved_by_manager) continue;
+    if (r.wallet_address && r.currency) ready.set(r.id, { id: r.id, name: r.name, wallet: r.wallet_address, currency: r.currency });
+    else
+      waiting.set(r.id, {
+        name: r.name,
+        missing: [!r.currency && "how they want to be paid", !r.wallet_address && "wallet"].filter(Boolean) as string[],
+      });
+  }
+  return { ready: [...ready.values()], waiting: [...waiting.values()], jobIds: [...new Set(inScope.map((r) => r.job_id))] };
+}
+
+/** Freezes one Approve button for these payees, exactly as shown. */
+export function createApprovalBatch(db: DB, userId: number, items: ApprovalItem[]): { batchId: number; label: string } {
+  if (!items.length) throw new Error("Nobody is ready to approve");
+  const batchId = Number(
+    db.prepare("INSERT INTO approval_batches (user_id, items) VALUES (?, ?)").run(userId, JSON.stringify(items)).lastInsertRowid,
+  );
+  const names = items.map((i) => i.name).join(", ");
+  const label = (items.length === 1 ? `✅ Approve ${names}` : `✅ Approve ${items.length}: ${names}`).slice(0, 64);
+  return { batchId, label };
+}
+
+/** The tap: approves each payee only if their wallet and currency still match what the button showed. */
+export function claimApprovalBatch(
+  db: DB,
+  userId: number,
+  batchId: number,
+): { ok: true; approved: string[]; skipped: { name: string; reason: string }[] } | { ok: false; reason: string } {
+  const b = db.prepare("SELECT items, status FROM approval_batches WHERE id = ? AND user_id = ?").get(batchId, userId) as
+    | { items: string; status: string }
+    | undefined;
+  if (!b) return { ok: false, reason: "I don't recognise that Approve button." };
+  if (b.status === "used") return { ok: false, reason: "That Approve button was already used." };
+  const approved: string[] = [];
+  const skipped: { name: string; reason: string }[] = [];
+  db.transaction(() => {
+    for (const it of JSON.parse(b.items) as ApprovalItem[]) {
+      const c = db.prepare("SELECT wallet_address, currency, approved_by_manager FROM collaborators WHERE id = ? AND user_id = ?").get(it.id, userId) as
+        | { wallet_address: string | null; currency: Currency | null; approved_by_manager: number }
+        | undefined;
+      if (!c) skipped.push({ name: it.name, reason: "no longer on your team" });
+      else if (c.approved_by_manager) approved.push(it.name);
+      else if (c.wallet_address !== it.wallet || c.currency !== it.currency)
+        skipped.push({ name: it.name, reason: "their details changed after this button was made" });
+      else {
+        approveCollaborator(db, it.id);
+        approved.push(it.name);
+      }
+    }
+    db.prepare("UPDATE approval_batches SET status = 'used' WHERE id = ?").run(batchId);
+  })();
+  if (approved.length) audit(db, { userId, kind: "understood", summary: `Approved for payroll: ${approved.join(", ")}` });
+  return { ok: true, approved, skipped };
+}
+
 /** Everything still owed, across all of a manager's jobs. */
 export function openObligations(db: DB, userId: number) {
   return db

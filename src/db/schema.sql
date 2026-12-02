@@ -151,3 +151,12 @@ CREATE TABLE IF NOT EXISTS payout_batches (
   status       TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','used','stale')),
   created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- One Approve button for several payees at once, frozen to the wallet and currency it showed.
+CREATE TABLE IF NOT EXISTS approval_batches (
+  id          INTEGER PRIMARY KEY,
+  user_id     INTEGER NOT NULL REFERENCES users(id),
+  items       TEXT NOT NULL,                  -- JSON: [{ id, name, wallet, currency }]
+  status      TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','used')),
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
