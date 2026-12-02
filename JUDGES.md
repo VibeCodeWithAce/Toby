@@ -9,6 +9,18 @@ All payouts and agent actions are relayed through Altana and tagged (ERC-8021) w
 - **Relay:** Altana Orchestrator `0xAF140d0416A994Aebb3fA6212B16CE6700f09751`
 - **Textile FX:** live RFQ v2 key; quotes requested with Toby's wallet as taker
 
+## Try it yourself (demo mode)
+
+Message **[@TobyAgntBot](https://t.me/TobyAgntBot)** on Telegram and describe a job in plain words,
+e.g. *"Got a $200 job from Brand X. Ada designs the banner for ₦50,000, Tunde writes copy for $30 in USD₮."*
+You can invite a friend (or yourself from a second account) as a payee, approve them and the job,
+report the client payment, and tap **Pay**.
+
+Your account is in **demo mode**: Pay shows exactly what would be sent to whom, in which currency,
+but **moves no money**. Only the wallet owner's Telegram account pays for real, because the agent only
+spends Toby's wallet on Toby's own approval. Every real payout is listed below with its Celoscan link.
+Send `/whoami` to see which mode you're in.
+
 ## Requirements → proof
 
 | Track requirement | Proof |

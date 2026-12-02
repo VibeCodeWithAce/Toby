@@ -17,7 +17,7 @@
 import { Bot, InlineKeyboard } from "grammy";
 import { existsSync, readFileSync } from "node:fs";
 import type { Address } from "viem";
-import { assertNoOwnerKeyInEnv, env, requireKey } from "../config.js";
+import { assertNoOwnerKeyInEnv, env, isLiveManager, liveManagerIds, requireKey } from "../config.js";
 import { privateKeyToAddress } from "viem/accounts";
 import { openDb } from "../db/db.js";
 import {
@@ -117,7 +117,10 @@ bot.command(
     }
     me(ctx);
     return ctx.reply(
-      "Hi! I'm your operations manager for jobs. Just tell me about work in plain words, e.g. \"Got a $1,500 job from Brand X. Ada does graphics for 60k naira.\" I'll set it up and keep track of who you owe.",
+      "Hi! I'm your operations manager for jobs. Just tell me about work in plain words, e.g. \"Got a $1,500 job from Brand X. Ada does graphics for 60k naira.\" I'll set it up and keep track of who you owe." +
+        (isLive(ctx)
+          ? ""
+          : "\n\n🧪 You're in demo mode: everything works, but the Pay button simulates the payouts, so no money moves. Try inviting a friend as a payee to see their side too."),
     );
   }),
 );
@@ -325,6 +328,27 @@ async function notifyPayees(paid: { paymentId: number; txHash: string }[]) {
   }
 }
 
+const REPO = "https://github.com/VibeCodeWithAce/Toby";
+/** Only the wallet owner's Telegram account moves real money. Everyone else gets the same flow, simulated. */
+const isLive = (ctx: { from?: { id: number } }) => !!ctx.from && isLiveManager(ctx.from.id);
+
+/** Demo mode: shows exactly what the Pay button would have sent, without touching the wallet. */
+function simulatePayout(snapshot: PayoutSnapshot): string {
+  const lines = snapshot.lines.map(
+    (l) => `• ${l.name}: ${display(l.amount, l.currency)} (${l.currency === "CNGN" ? "naira, cNGN" : "USD₮"}) → ${l.wallet.slice(0, 6)}…${l.wallet.slice(-4)}`,
+  );
+  return [
+    "🧪 Demo mode: no money moved.",
+    "",
+    "With a connected wallet, this tap would have sent:",
+    ...lines,
+    "",
+    "Naira payouts are converted from USD₮ at a live Textile FX quote first. Each one checks the agent key's caps and expiry on Celo.",
+    "",
+    `Only the wallet owner's account pays for real. Real mainnet payouts, with Celoscan links: ${REPO}/blob/main/JUDGES.md`,
+  ].join("\n");
+}
+
 /** Runs the approved payouts for a job from the proof-of-concept wallet + agent session (.secrets). */
 async function payJob(jobId: number, snapshot?: PayoutSnapshot): Promise<string> {
   if (!snapshot) proposePayments(db, jobId);
@@ -342,6 +366,7 @@ bot.command(
   safe(async (ctx) => {
     const jobId = Number(ctx.match);
     ownJob(db, me(ctx), jobId);
+    if (!isLive(ctx)) return ctx.reply("Demo account: ask me in plain words to get payroll ready, then tap Pay to see the simulated payout.");
     await ctx.reply("Paying the team…");
     return ctx.reply(await payJob(jobId));
   }),
@@ -359,9 +384,14 @@ bot.command(
   }),
 );
 
+bot.command("whoami", (ctx) =>
+  ctx.reply(`Your Telegram ID is ${ctx.from?.id}. ${isLive(ctx) ? "This account pays for real." : "This account is in demo mode: Pay is simulated."}`),
+);
+
 bot.command(
   "balance",
   safe(async (ctx) => {
+    if (!isLive(ctx)) return ctx.reply("Demo account: no wallet is connected, so there's no balance to show.");
     const w = managerWallet();
     if (!w) return ctx.reply("No payout wallet is set up yet.");
     const b = await getBalances(w);
@@ -407,7 +437,8 @@ bot.on(
       text,
       managerName: ctx.from.first_name,
       botUsername: ctx.me.username,
-      managerWallet: managerWallet(),
+      managerWallet: isLive(ctx) ? managerWallet() : undefined,
+      demo: !isLive(ctx),
       verifyPayment: verifyUsdtPayment,
       getBalances,
       estimateNairaCost: estimateNairaCostUsdt,
@@ -458,6 +489,10 @@ bot.callbackQuery(
       noteEvent(db, chatId, `Manager tapped an old Pay button; nothing was paid (${claim.reason})`);
       return ctx.reply(claim.reason);
     }
+    if (!isLive(ctx)) {
+      noteEvent(db, chatId, `Manager tapped Pay on job #${claim.jobId} (demo account): payouts were simulated, no money moved.`);
+      return ctx.reply(simulatePayout(claim.snapshot), { link_preview_options: { is_disabled: true } });
+    }
     await ctx.reply("Paying the team…");
     const out = await payJob(claim.jobId, claim.snapshot);
     noteEvent(db, chatId, `Manager tapped Pay on job #${claim.jobId}. Result:\n${out}`);
@@ -470,5 +505,11 @@ bot.start({
   onStart: (info) => {
     console.log(`@${info.username} is running`);
     console.log(describeAgentKey());
+    const live = liveManagerIds().size;
+    console.log(
+      live
+        ? `Real payouts: ${live} Telegram account(s) in MANAGER_TELEGRAM_IDS. Everyone else is in demo mode.`
+        : "Real payouts: OFF. MANAGER_TELEGRAM_IDS is empty, so every account is in demo mode. Send /whoami to the bot to get your ID.",
+    );
   },
 });

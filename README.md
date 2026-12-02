@@ -113,6 +113,8 @@ Pay to a wallet **outside the team** that we did not fund; only those count as r
 
 ```bash
 # In .env: TELEGRAM_BOT_TOKEN (from @BotFather) and ANTHROPIC_API_KEY (console.anthropic.com).
+# MANAGER_TELEGRAM_IDS: your Telegram ID (send /whoami to the bot). Only these accounts pay for real;
+# everyone else gets demo mode, where Pay is simulated and no money moves.
 # Optional: ANTHROPIC_MODEL (default claude-haiku-5-5, with prompt caching). Run the grant step above first.
 npm run bot
 ```
@@ -143,8 +145,8 @@ npm run typecheck
 
 Honest status as of 1 Dec 2026.
 
-- **One manager, run locally.** The bot runs on our machine for one manager (Toby's wallet in
-  `.secrets/`). Multi-manager onboarding (a browser page where a manager creates a passkey wallet,
+- **One paying manager.** The bot pays from one wallet (Toby's, in `.secrets/`). Anyone else who
+  messages it gets demo mode: the full flow, with Pay simulated. Multi-manager onboarding (a browser page where a manager creates a passkey wallet,
   approves the agent's limits, renews and revokes) is designed but not built.
 - **Recipient limits are app-level.** Enforced by the engine plus Toby's approval, not onchain
   (see Safety). The agent's key may also approve USD₮ for any spender and call Textile's reactor,

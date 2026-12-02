@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { assertNoOwnerKeyInEnv, ownerKey } from "./config.js";
+import { assertNoOwnerKeyInEnv, isLiveManager, liveManagerIds, ownerKey } from "./config.js";
 
 const KEY = "0x" + "a1".repeat(32);
 
@@ -35,4 +35,13 @@ test("the owner's key is read only from .env.owner, never from the environment",
     process.chdir(cwd);
     delete process.env.ADMIN_PRIVATE_KEY;
   }
+});
+
+test("only listed Telegram accounts pay for real; an empty list means demo for everyone", () => {
+  assert.equal(isLiveManager(111, { MANAGER_TELEGRAM_IDS: "111, 222" }), true);
+  assert.equal(isLiveManager("222", { MANAGER_TELEGRAM_IDS: "111,222" }), true);
+  assert.equal(isLiveManager(333, { MANAGER_TELEGRAM_IDS: "111,222" }), false);
+  assert.equal(isLiveManager(111, { MANAGER_TELEGRAM_IDS: "" }), false);
+  assert.equal(isLiveManager(111, { MANAGER_TELEGRAM_IDS: undefined }), false);
+  assert.equal(liveManagerIds({ MANAGER_TELEGRAM_IDS: "abc, 111,, " }).size, 1);
 });

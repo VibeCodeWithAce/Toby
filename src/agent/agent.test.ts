@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { memoryDb } from "../db/db.js";
 import { ensureUser, jobSummary } from "../engine/jobs.js";
-import { converse, loadHistory, saveMessage, type Block, type Llm } from "./brain.js";
+import { converse, loadHistory, saveMessage, systemPrompt, type Block, type Llm } from "./brain.js";
 import { runTool, type ToolContext } from "./tools.js";
 
 const WALLET = "0x527e4e91b2ba81559b4d1165bec844737ed8ade9";
@@ -351,4 +351,9 @@ test("wallet balance: shows USD₮, cNGN, CELO and whether everyone owed is cove
   assert.equal(r.naira_owed_costs_about, "$1.39");
   assert.equal(r.covers_everyone_owed, false); // $3 + $1.39 > $3.90
   assert.equal(r.short_by, "$0.49");
+});
+
+test("demo accounts are told Pay is simulated; the owner's prompt has no demo rule", () => {
+  assert.match(systemPrompt("2026-12-02", "Judge", true), /DEMO ACCOUNT/);
+  assert.doesNotMatch(systemPrompt("2026-12-02", "Toby", false), /DEMO ACCOUNT/);
 });

@@ -21,7 +21,10 @@ export interface Llm {
 const MAX_STEPS = 8;
 const HISTORY_LIMIT = 40;
 
-export function systemPrompt(today: string, managerName?: string): string {
+const DEMO_RULE = `
+DEMO ACCOUNT: this manager has no wallet connected. Everything works (jobs, team, invites, approvals, Pay buttons), but tapping Pay only simulates the payouts: no money moves. Say this plainly when you prepare payroll or when asked about payments, balances or verifying a transaction. Never say real money was sent. Real payouts happen only from the wallet owner's account.`;
+
+export function systemPrompt(today: string, managerName?: string, demo = false): string {
   return `You are Toby's Agent, an operations manager for a freelancer or independent manager${managerName ? ` named ${managerName}` : ""} in Nigeria, working in Telegram.
 You turn casual messages about work into structured jobs, track who is working on what and what they're owed, record client payments, and prepare payroll on Celo (USD₮, or naira as cNGN).
 
@@ -39,7 +42,7 @@ How you work:
 - Payroll is paid before anything else, and never more than the client has actually paid.
 - Naira payouts below about ₦1,500 can't be converted yet; say so if one is held for that.
 - Amounts: show naira as ₦60,000 and dollars as $200. Be brief and warm, like a sharp assistant on WhatsApp. No markdown headings or tables.
-Today is ${today}.`;
+Today is ${today}.${demo ? DEMO_RULE : ""}`;
 }
 
 /** Loads recent history, merged so roles alternate and it starts on a plain user message. */
@@ -106,6 +109,8 @@ export async function converse(args: {
   verifyPayment?: ToolContext["verifyPayment"];
   getBalances?: ToolContext["getBalances"];
   estimateNairaCost?: ToolContext["estimateNairaCost"];
+  /** True when this manager can't move real money (no wallet of their own): Pay is simulated. */
+  demo?: boolean;
 }): Promise<{ reply: string; actions: PendingAction[] }> {
   const { db, llm, chatId } = args;
   const actions: PendingAction[] = [];
@@ -119,7 +124,7 @@ export async function converse(args: {
     estimateNairaCost: args.estimateNairaCost,
     actions,
   };
-  const system = systemPrompt(args.today ?? new Date().toISOString().slice(0, 10), args.managerName);
+  const system = systemPrompt(args.today ?? new Date().toISOString().slice(0, 10), args.managerName, args.demo);
 
   const userMsg: Message = { role: "user", content: args.text };
   saveMessage(db, chatId, userMsg);

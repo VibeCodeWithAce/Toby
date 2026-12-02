@@ -27,6 +27,8 @@ const EnvSchema = z.object({
   TEXTILE_API_KEY: z.string().optional(),
   TELEGRAM_BOT_TOKEN: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
+  /** Telegram user IDs (comma-separated) allowed to move real money from the wallet. Everyone else is in demo mode. */
+  MANAGER_TELEGRAM_IDS: z.string().optional(),
   DATABASE_PATH: z.string().default("./tobys-agent.db"),
 });
 
@@ -44,6 +46,15 @@ export function env(): Env {
   }
   cached = parsed.data;
   return cached;
+}
+
+/** Telegram users whose Pay taps move real money. Empty means nobody: every account is in demo mode. */
+export function liveManagerIds(e: Pick<Env, "MANAGER_TELEGRAM_IDS"> = env()): Set<string> {
+  return new Set((e.MANAGER_TELEGRAM_IDS ?? "").split(",").map((s) => s.trim()).filter((s) => /^\d+$/.test(s)));
+}
+
+export function isLiveManager(telegramId: string | number, e?: Pick<Env, "MANAGER_TELEGRAM_IDS">): boolean {
+  return liveManagerIds(e).has(String(telegramId));
 }
 
 /** The agent's own key. The bot and the payout scripts use only this one. */
