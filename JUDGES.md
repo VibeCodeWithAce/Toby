@@ -1,5 +1,7 @@
 # Toby's Agent: evidence for judges
 
+Site: https://toby-site-omega.vercel.app (live key status and receipts read from Celo) · Bot: https://t.me/TobyAgntBot
+
 Every claim in the README maps to a Celo mainnet transaction or a saved evidence file below.
 All payouts and agent actions are relayed through Altana and tagged (ERC-8021) with
 `altana`, `tobys_agent` and our hackathon code `celo_0d27743c946b`.
@@ -25,18 +27,21 @@ Send `/whoami` to see which mode you're in.
 
 | Track requirement | Proof |
 | --- | --- |
-| Corridors: tagged Textile FX conversion on mainnet, inside the product flow | [₦1,500 via Telegram Pay](#payouts) and [₦2,000 via script](#payouts): USD₮ → cNGN through Textile, then cNGN to the payee, in one transaction |
-| Corridors: local stablecoin reaching a recipient outside the team | cNGN delivered to `0x527e…8ADe9` (see [Testing phase vs traction](#testing-phase-vs-traction)) |
+| Corridors: tagged Textile FX conversion on mainnet, inside the product flow | [₦7,000 to Dayo](#payouts) and [₦1,500](#payouts), both from the Telegram Pay button, plus [₦2,000 via script](#payouts): USD₮ → cNGN through Textile, then cNGN to the payee, in one transaction |
+| Corridors: local stablecoin reaching a recipient outside the team | ₦7,000 cNGN delivered to Dayo for a README review (see [Named users](#named-users)) |
 | Altana: agent acts from an Altana wallet on Celo mainnet | Every payout below is signed by the agent's session key on Toby's Altana wallet |
 | Altana: session key with cap, allowlist or expiry | [Agent keys](#agent-keys): weekly USD₮ and cNGN caps, allowed contracts, expiry |
 | Altana: a revoke transaction and the agent being stopped | [Revoke evidence run](#altana-revoke) |
 | Both: ERC-8004 agent identity | Agent #10171 |
-| Both: named user with a real job done | **Pending**, see [Named users](#named-users) |
+| Both: named user with a real job done | **Done**: three people paid for real work on the Launch kit job, see [Named users](#named-users) |
 
 ## Payouts
 
 | When (Lagos) | Payout | Route | Transaction |
 | --- | --- | --- | --- |
+| 4 Dec 18:37 | ₦7,000 cNGN to Dayo (USD₮ cost $4.83) | **Telegram Pay button**, retry after no naira liquidity on 3 Dec; USD₮ → cNGN via Textile, same tx | [`0x9880ff12…595c4b61`](https://celoscan.io/tx/0x9880ff120ceab6ab57b7d37885bddae2c0b651cb0d0cc3149cdb9bed595c4b61) |
+| 3 Dec 01:07 | $8 USD₮ to SOA | **Telegram Pay button** (one button for the whole team) | [`0xa21b7211…7c803674`](https://celoscan.io/tx/0xa21b7211fb0ce33db91e968469696eeca035abac353ae46a7023ab147c803674) |
+| 3 Dec 01:07 | $4 USD₮ to Michiie | Same Pay button | [`0x85dd3662…cb21c187`](https://celoscan.io/tx/0x85dd3662f8af2a50698695c72470d81f8f703d23d062297f898bb9a2cb21c187) |
 | 29 Nov 16:48 | ₦1,500 cNGN (USD₮ cost $1.04) | **Telegram chat → Approve → Pay button**; USD₮ → cNGN via Textile, same tx | [`0x98a05e6d…5c171188`](https://celoscan.io/tx/0x98a05e6da153bb89c424176e9b11cd5464eabae6d0683dd8f51197be5c171188) |
 | 29 Nov 15:25 | ₦2,000 cNGN (USD₮ cost $1.39) | Script; USD₮ → cNGN via Textile, same tx | [`0x4f48fc39…a0400c17`](https://celoscan.io/tx/0x4f48fc395cb6a4eb61cdfb2ab8848641843358acfc04b75be4875518a0400c17) |
 | 28 Nov 18:56 | $0.10 USD₮ | Telegram chat → Approve → Pay button | [`0x292444ee…84c0f28c`](https://celoscan.io/tx/0x292444ee9e2d382303964ce0254db82732e4f2e3c39643308e16f1ba84c0f28c) |
@@ -85,18 +90,29 @@ loaded only by the owner commands, and the bot refuses to start if that key is i
 
 ## Testing phase vs traction
 
-All payouts above went to `0x527e4e91b2BA81559B4D1165BEC844737ED8ADe9`, a friend outside the team
+The four payouts from 28–29 Nov went to `0x527e4e91b2BA81559B4D1165BEC844737ED8ADe9`, a friend outside the team
 whose wallet we never funded, and were **tests**. They prove execution; we don't count them as
-independent-user traction.
+independent-user traction. The Launch kit payouts (3–4 Dec) are payments to named people for real work.
 
 ## Named users
 
-_To be completed (2–6 Dec)._ For each independent user: who they are, the task, the amount, the
-transaction, and their written confirmation.
+**The Launch kit job (3–4 Dec).** To launch toby. we needed a graphic, a README review and a post on X,
+so we ran the job through toby. itself: one job message in Telegram, one Approve button for the people
+who were ready, an invite for the third, client payment recorded, then one Pay button for all three.
 
-| User | Task | Paid | Transaction | Confirmation |
-| --- | --- | --- | --- | --- |
-| | | | | |
+| User | Task | Paid | Wallet | Transaction | Confirmation |
+| --- | --- | --- | --- | --- | --- |
+| SOA | Designed the toby. launch graphic | $8 USD₮ | `0x130B…bcb50` | [`0xa21b…3674`](https://celoscan.io/tx/0xa21b7211fb0ce33db91e968469696eeca035abac353ae46a7023ab147c803674) | Confirmed receipt |
+| Michiie | Quote retweet announcing toby. on X | $4 USD₮ | `0x94c4…cEFa6` | [`0x85dd…c187`](https://celoscan.io/tx/0x85dd3662f8af2a50698695c72470d81f8f703d23d062297f898bb9a2cb21c187) | Confirmed receipt |
+| Dayo | Reviewed this repo's README | ₦7,000 cNGN (bought with $4.83 USD₮ on Textile FX) | `0xB3d3…02fe7` | [`0x9880…4b61`](https://celoscan.io/tx/0x9880ff120ceab6ab57b7d37885bddae2c0b651cb0d0cc3149cdb9bed595c4b61) | Confirmed receipt |
+
+How the details were collected: SOA and Dayo sent their wallets to Toby, who typed them into the chat;
+toby. still asked which currency each wanted rather than guessing. Michiie's details came through
+his invite link; for the demo recording that step was done on a second phone with the wallet Michiie gave us.
+
+Dayo's first attempt on 3 Dec stopped with "no naira liquidity": Textile had no quote, so nothing was
+sent and the payout stayed owed. The retry on 4 Dec went through. That is the intended behaviour: no
+firm quote, no money moves.
 
 ## Verify it yourself
 

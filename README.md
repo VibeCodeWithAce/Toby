@@ -6,6 +6,12 @@ naira, Tunde writes for $200"). The agent turns it into a job, onboards the team
 owed what, records client payments, and pays everyone on Celo in **naira (cNGN)** or **USD₮**,
 converting through **Textile FX**, but only when Toby taps Approve and Pay.
 
+**Site:** https://toby-site-omega.vercel.app · **Bot:** https://t.me/TobyAgntBot · **Evidence:** [JUDGES.md](JUDGES.md)
+
+**Used for real:** toby. paid for its own launch. SOA ($8 USD₮, launch graphic), Michiie ($4 USD₮, a post on X)
+and Dayo (₦7,000 cNGN, README review) were paid on Celo mainnet from one Telegram job, details in
+[JUDGES.md → Named users](JUDGES.md#named-users).
+
 Built for **Agents Open for Business** (Loops House × Celo), entered in **Stablecoin Corridors**
 (Textile FX) and **Altana Agent Wallets**.
 

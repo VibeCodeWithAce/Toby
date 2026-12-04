@@ -140,6 +140,14 @@ h1,h2,h3{font-weight:700;letter-spacing:-.025em;margin:0;text-wrap:balance}
 .oicon .eye{transform-box:fill-box;transform-origin:center;transform:scale(1.53,.32);transition:transform .55s cubic-bezier(.3,1.6,.5,1) .15s}
 .oicon .led{opacity:0;transition:opacity .4s .75s}
 .on .oicon .eye{transform:none}.on .oicon .led{opacity:1}
+.oicon{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.oicon .eyes{transition:transform .35s cubic-bezier(.3,.7,.3,1)}
+.oicon .joy{opacity:0}
+.idle .oicon .eye{transition:transform .08s ease-in}
+.idle.blink .oicon .eye{transform:scale(1.06,.12)}
+.idle .oicon .led{animation:led 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes led{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.86)}}
+.happy .oicon .eye{opacity:0}.happy .oicon .joy{opacity:1}
 .turn p{font-weight:600;max-width:34ch}
 .who{display:block;color:var(--smoke);font-size:15px;margin-top:14px}
 @media (prefers-reduced-motion:reduce){.oicon .eye{transform:none}.oicon .led{opacity:1}}
@@ -193,7 +201,7 @@ h1,h2,h3{font-weight:700;letter-spacing:-.025em;margin:0;text-wrap:balance}
   </div>
   <div class="turnrow turn" id="turn">
     <div><p>We built toby. for exactly this kind of situation. So when our own branding needed paying, we used it.</p><span class="who">Ace, who built toby.</span></div>
-    <div class="oicon"><svg viewBox="440 -560 640 600" aria-hidden="true"><use href="#obody" fill="#f5f5f0"/><rect class="eye" x="641.6" y="-300.4" width="44.5" height="104.8" rx="22.3" fill="#f5f5f0"/><rect class="eye" x="777.9" y="-300.4" width="44.5" height="104.8" rx="22.3" fill="#f5f5f0"/><circle class="led" cx="1040" cy="-60" r="40" fill="#0f7a4d"/></svg></div>
+    <div class="oicon" id="oicon" role="img" aria-label="toby.'s face, switched on"><svg viewBox="440 -560 640 600" aria-hidden="true"><use href="#obody" fill="#f5f5f0"/><g class="eyes" id="eyes"><rect class="eye" x="641.6" y="-300.4" width="44.5" height="104.8" rx="22.3" fill="#f5f5f0"/><rect class="eye" x="777.9" y="-300.4" width="44.5" height="104.8" rx="22.3" fill="#f5f5f0"/><path class="joy" d="M640 -232Q664 -288 688 -232M776 -232Q800 -288 824 -232" fill="none" stroke="#f5f5f0" stroke-width="24" stroke-linecap="round"/></g><circle class="led" cx="1040" cy="-60" r="40" fill="#0f7a4d"/></svg></div>
   </div>
 </div></section>
 
@@ -339,11 +347,11 @@ const WALLET='0x36c696e12a9343d193dc446b76c77f601bc95cb4';
 const KEYSTORE='0x83b30935f36d6ccf9B1ec3b5E47F2866b97cd27c';
 const KEYS={k1:'0x768d5a1141015a775d4cf21c22585f8f755bae48b397962fd79e3766263983dc',k2:'0xea4889a1183c7dbddd6730b4e152d2b9e3e955ce346a5c6155595832c60c8816'};
 const K2_EXPIRY=1796587409;
-// Launch kit: the real job. Dayo's naira payout is retried when Textile has naira liquidity; add his hash here and he flips to PAID.
-const JOB={name:'LAUNCH KIT',no:1,when:'3 DEC 2026  01:07 WAT',budget:'$20.00',items:[
-  {who:'SOA',what:'Launch graphic',amt:'$8.00',usd:8,cur:'USD₮',hash:'0xa21b7211fb0ce33db91e968469696eeca035abac353ae46a7023ab147c803674'},
-  {who:'Michiie',what:'Quote retweet',amt:'$4.00',usd:4,cur:'USD₮',hash:'0x85dd3662f8af2a50698695c72470d81f8f703d23d062297f898bb9a2cb21c187'},
-  {who:'Dayo',what:'README review',amt:'₦7,000',ngn:7000,cur:'cNGN',hash:''}]};
+// Launch kit: the real job. All three paid on Celo mainnet (Dayo's naira on the retry, 4 Dec).
+const JOB={name:'LAUNCH KIT',no:1,when:'PAID 3 AND 4 DEC 2026',budget:'$20.00',items:[
+  {who:'SOA',what:'Launch graphic',amt:'$8.00',usd:8,cur:'USD₮',date:'3 DEC 2026',hash:'0xa21b7211fb0ce33db91e968469696eeca035abac353ae46a7023ab147c803674'},
+  {who:'Michiie',what:'Quote retweet',amt:'$4.00',usd:4,cur:'USD₮',date:'3 DEC 2026',hash:'0x85dd3662f8af2a50698695c72470d81f8f703d23d062297f898bb9a2cb21c187'},
+  {who:'Dayo',what:'README review',amt:'₦7,000',ngn:7000,cur:'cNGN',date:'4 DEC 2026',cost:'$4.83',hash:'0x9880ff120ceab6ab57b7d37885bddae2c0b651cb0d0cc3149cdb9bed595c4b61'}]};
 // Earlier test payouts, all to one team wallet while building. Labelled by what they tested.
 const TESTS=[
   {what:'Pay button, naira',amt:'₦1,500',cur:'cNGN via Textile FX',date:'29 NOV 2026',hash:'0x98a05e6da153bb89c424176e9b11cd5464eabae6d0683dd8f51197be5c171188'},
@@ -366,7 +374,7 @@ document.getElementById('heroReceipt').innerHTML=`
   ${JOB.items.map(i=>`<div class="item"><div class="row"><b>${esc(i.who.toUpperCase())}</b><span>${esc(i.amt)}</span></div><div class="row dim"><span>${esc(i.what)}, ${esc(i.cur)}</span>${st(i)}</div></div>`).join('')}
   <div class="rule"></div>
   <div class="row"><span>CLIENT BUDGET</span><span>${esc(JOB.budget)}</span></div>
-  <div class="row"><span>PAID OUT</span><span>$${paidUsd.toFixed(2)}</span></div>
+  <div class="row"><span>PAID OUT</span><span>$${paidUsd.toFixed(2)}${JOB.items.some(i=>i.hash&&i.ngn)?' + ₦'+JOB.items.filter(i=>i.hash&&i.ngn).reduce((a,i)=>a+i.ngn,0).toLocaleString('en-US'):''}</span></div>
   <div class="row tot"><span>STILL OWED</span><span>${owed.length?esc(owed.join(' + ')):'0.00'}</span></div>
   <div class="rule"></div>
   <div class="row"><span>APPROVED BY</span><span>OWNER, ONE TAP</span></div>
@@ -377,9 +385,9 @@ document.getElementById('heroReceipt').innerHTML=`
 
 // Proof rail: individual receipts in three states, varying length
 const one=(i,w)=>`<article class="rcpt${i.hash?'':' q'}" style="width:${w}px">
-  <div class="row dim"><span>${esc(JOB.name)}</span><span>${i.hash?'3 DEC 2026':'QUEUED'}</span></div>
+  <div class="row dim"><span>${esc(JOB.name)}</span><span>${i.hash?esc(i.date):'QUEUED'}</span></div>
   <div class="rule d"></div><div class="row"><b>${esc(i.who.toUpperCase())}</b>${st(i)}</div><div class="dim">${esc(i.what)}</div>
-  <div class="row tot" style="font-size:22px;margin:10px 0 2px"><span>${esc(i.amt)}</span></div><div class="dim">${esc(i.cur)}${i.cur==='cNGN'?' via Textile FX':' on Celo'}</div>
+  <div class="row tot" style="font-size:22px;margin:10px 0 2px"><span>${esc(i.amt)}</span></div><div class="dim">${esc(i.cur)}${i.cur==='cNGN'?' via Textile FX':' on Celo'}${i.cost?', bought with '+esc(i.cost)+' USD₮':''}</div>
   <div class="rule d"></div>${i.hash?`<div class="row"><span>${tx(i.hash)}</span>${copyBtn(i.hash)}</div>`:'<div class="dim">Waiting for naira liquidity. Nothing is sent without a firm quote.</div>'}</article>`;
 const test=(t,w)=>`<article class="rcpt test" style="width:${w}px">
   <div class="row dim"><span>TEST PAYOUT</span><span>${esc(t.date)}</span></div><div class="rule d"></div>
@@ -398,6 +406,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('.copy');if(!b)re
 // The o turns on when the closing line scrolls into view
 const turn=document.getElementById('turn');
 new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){turn.classList.add('on');o.disconnect()}}),{threshold:.6}).observe(turn);
+
+// Once on, the o idles: random blinks, glances at the sentence, follows the cursor on desktop, a happy squint when tapped
+{
+  const row=document.getElementById('turn'),eyes=document.getElementById('eyes'),icon=document.getElementById('oicon');
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,fine=matchMedia('(pointer:fine)').matches;
+  let live=false,idle=false,lastPointer=0,glanceT=0,blinkT=0,happyT=0;
+  const look=(x,y)=>{eyes.style.transform=`translate(${x}px,${y}px)`};
+  const blink=(twice)=>{if(!live||!idle)return;row.classList.add('blink');setTimeout(()=>{row.classList.remove('blink');if(twice)setTimeout(()=>blink(false),160)},110)};
+  const nextBlink=()=>{clearTimeout(blinkT);blinkT=setTimeout(()=>{blink(Math.random()<.2);nextBlink()},3000+Math.random()*3000)};
+  const nextGlance=()=>{clearTimeout(glanceT);glanceT=setTimeout(()=>{if(live&&idle&&Date.now()-lastPointer>2500){look(-34,4);setTimeout(()=>{if(Date.now()-lastPointer>2500)look(0,0)},1300)}nextGlance()},5000+Math.random()*4000)};
+  if(!calm){
+    new IntersectionObserver(es=>es.forEach(e=>{live=e.isIntersecting}),{threshold:.3}).observe(row);
+    const wake=new MutationObserver(()=>{if(row.classList.contains('on')&&!idle){wake.disconnect();setTimeout(()=>{idle=true;row.classList.add('idle');nextBlink();nextGlance()},1300)}});wake.observe(row,{attributes:true,attributeFilter:['class']});
+    if(fine)addEventListener('pointermove',e=>{if(!live||!idle)return;lastPointer=Date.now();const r=icon.getBoundingClientRect();const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const d=Math.hypot(dx,dy)||1;const k=Math.min(1,d/300);look(dx/d*30*k,dy/d*22*k)},{passive:true});
+  }
+  const joy=()=>{row.classList.add('happy');clearTimeout(happyT);happyT=setTimeout(()=>row.classList.remove('happy'),1100)};
+  icon.addEventListener('click',joy);if(fine)icon.addEventListener('pointerenter',joy);
+}
 
 // Rail controls
 const stepW=()=>Math.min(rail.clientWidth*.8,560);
