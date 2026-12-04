@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toby. · job brief to payout</title>
+<meta name="description" content="From job brief to payout, in one Telegram conversation. toby. tracks what your team is owed and pays them in USD₮ or naira stablecoin (cNGN) on Celo. You approve every payment.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm and exact, a builder speaking plainly about money.
+   IDEA: the thermal payout receipt; the page prints real ones, read from Celo.
+   PICTURE: one tall itemised receipt for the Launch kit job, printing from a slot.
+   COLOUR and TYPE: true black, chalk, toby green; receipt paper. Space Grotesk for the product, Source Serif 4 for the story, JetBrains Mono for receipts.
+   LAYOUT: one left edge, one job per section; hero is words left, receipt right. */
+:root{color-scheme:dark;--ink:#000;--chalk:#f5f5f0;--smoke:#a5ada7;--green:#0f7a4d;--signal:#41d195;--paper:#eef0eb;--line:rgba(220,235,225,.13);--raise:#0b0d0c;--sans:"Space Grotesk",system-ui,sans-serif;--serif:"Source Serif 4",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--ink);color:var(--chalk);font:17px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--signal);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-offset:3px;border-radius:8px}
+h1,h2,h3{font-weight:700;letter-spacing:-.025em;margin:0;text-wrap:balance}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,20px)}
+.sec{padding:clamp(64px,9vw,128px) 0;border-top:1px solid var(--line)}
+.sec h2{font-size:clamp(32px,3.8vw,50px);line-height:1.05;max-width:18ch}
+.sec .intro{color:var(--smoke);max-width:54ch;margin:18px 0 0}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:12px;background:var(--green);color:#fff;font:600 16px/1 var(--sans);text-decoration:none;transition:background .2s}
+.btn:hover{background:#13915c}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <path id="obody" fill-rule="evenodd" d="M732.0 14Q658.0 14 599.0 -16.0Q540.0 -46 506.0 -103.0Q472.0 -160 472.0 -240V-256Q472.0 -336 506.0 -393.0Q540.0 -450 599.0 -480.0Q658.0 -510 732.0 -510Q806.0 -510 865.0 -480.0Q924.0 -450 958.0 -393.0Q992.0 -336 992.0 -256V-240Q992.0 -160 958.0 -103.0Q924.0 -46 865.0 -16.0Q806.0 14 732.0 14ZM732.0 -98Q790.0 -98 828.0 -135.5Q866.0 -173 866.0 -243V-253Q866.0 -323 828.5 -360.5Q791.0 -398 732.0 -398Q674.0 -398 636.0 -360.5Q598.0 -323 598.0 -253V-243Q598.0 -173 636.0 -135.5Q674.0 -98 732.0 -98Z"/>
+  <g id="wordmark"><path d="M260 0Q211 0 180.5 -30.5Q150 -61 150 -112V-392H26V-496H150V-650H276V-496H412V-392H276V-134Q276 -104 304 -104H400V0Z" fill="#F5F5F0"/><path d="M732.0 14Q658.0 14 599.0 -16.0Q540.0 -46 506.0 -103.0Q472.0 -160 472.0 -240V-256Q472.0 -336 506.0 -393.0Q540.0 -450 599.0 -480.0Q658.0 -510 732.0 -510Q806.0 -510 865.0 -480.0Q924.0 -450 958.0 -393.0Q992.0 -336 992.0 -256V-240Q992.0 -160 958.0 -103.0Q924.0 -46 865.0 -16.0Q806.0 14 732.0 14ZM732.0 -98Q790.0 -98 828.0 -135.5Q866.0 -173 866.0 -243V-253Q866.0 -323 828.5 -360.5Q791.0 -398 732.0 -398Q674.0 -398 636.0 -360.5Q598.0 -323 598.0 -253V-243Q598.0 -173 636.0 -135.5Q674.0 -98 732.0 -98Z" fill="#F5F5F0"/><rect x="641.6" y="-300.4" width="44.5" height="104.8" rx="22.3" fill="#F5F5F0"/><rect x="777.9" y="-300.4" width="44.5" height="104.8" rx="22.3" fill="#F5F5F0"/><path d="M1376.0 14Q1309.0 14 1273.0 -9.0Q1237.0 -32 1220.0 -60H1202.0V0H1078.0V-700H1204.0V-439H1222.0Q1233.0 -457 1251.5 -473.0Q1270.0 -489 1300.5 -499.5Q1331.0 -510 1376.0 -510Q1436.0 -510 1487.0 -480.5Q1538.0 -451 1569.0 -394.0Q1600.0 -337 1600.0 -256V-240Q1600.0 -159 1569.0 -102.0Q1538.0 -45 1487.0 -15.5Q1436.0 14 1376.0 14ZM1338.0 -96Q1396.0 -96 1435.0 -133.5Q1474.0 -171 1474.0 -243V-253Q1474.0 -325 1435.5 -362.5Q1397.0 -400 1338.0 -400Q1280.0 -400 1241.0 -362.5Q1202.0 -325 1202.0 -253V-243Q1202.0 -171 1241.0 -133.5Q1280.0 -96 1338.0 -96Z" fill="#F5F5F0"/><path d="M1740.0 200V90H2010.0Q2038.0 90 2038.0 60V-65H2020.0Q2012.0 -48 1995.0 -31.0Q1978.0 -14 1949.0 -3.0Q1920.0 8 1875.0 8Q1817.0 8 1773.5 -18.5Q1730.0 -45 1706.0 -92.0Q1682.0 -139 1682.0 -200V-496H1808.0V-210Q1808.0 -154 1835.5 -126.0Q1863.0 -98 1914.0 -98Q1972.0 -98 2004.0 -136.5Q2036.0 -175 2036.0 -244V-496H2162.0V88Q2162.0 139 2132.0 169.5Q2102.0 200 2052.0 200Z" fill="#F5F5F0"/><path d="M2352.0 14Q2311.0 14 2283.5 -12.5Q2256.0 -39 2256.0 -81Q2256.0 -123 2283.5 -149.5Q2311.0 -176 2352.0 -176Q2392.0 -176 2419.0 -149.5Q2446.0 -123 2446.0 -81Q2446.0 -39 2419.0 -12.5Q2392.0 14 2352.0 14Z" fill="#0F7A4D"/></g>
+</defs></svg>
+
+<style>
+.nav{position:sticky;top:0;z-index:9;background:rgba(0,0,0,.84);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:20px}
+.nav svg{height:26px;width:auto;display:block}
+.nav nav{display:flex;align-items:center;gap:28px;font-size:15px;font-weight:500}
+.nav nav a{color:var(--smoke);text-decoration:none}.nav nav a:hover{color:var(--chalk)}
+.nav .btn{min-height:40px;padding:0 16px;font-size:15px;border-radius:10px}
+@media(max-width:760px){.nav nav a:not(.btn){display:none}}
+</style>
+<header class="nav"><div class="wrap">
+  <a href="#top" aria-label="toby. home"><svg viewBox="16 -660 2440 870" aria-hidden="true"><use href="#wordmark"/></svg></a>
+  <nav><a href="#how">How it works</a><a href="#control">Control</a><a href="#proof">Proof on Celo</a><a class="btn" href="https://t.me/TobyAgntBot">Open in Telegram</a></nav>
+</div></header>
+
+<style>
+.hero{padding:clamp(48px,7vw,104px) 0 clamp(64px,8vw,120px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(36px,6vw,96px);align-items:center}
+.hero h1{font-size:clamp(42px,5.6vw,76px);line-height:1.02}
+.hero .sub{font-size:clamp(18px,1.55vw,21px);line-height:1.55;margin:26px 0 0;max-width:40ch}
+.hero .tg{color:var(--smoke);margin:16px 0 34px;max-width:42ch}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center}
+.hero .ctas a:not(.btn){font-weight:500}
+.printer{max-width:400px;justify-self:end;width:100%}
+.slot{height:12px;border-radius:999px;background:#151816;box-shadow:inset 0 3px 4px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.08)}
+.feed{overflow:hidden;margin:-5px 10px 0;padding-bottom:22px}
+.feed .rcpt{transform:translateY(-101%)}
+.go .feed .rcpt{transform:none;transition:transform 2.4s steps(22,end)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.printer{justify-self:start}}
+</style>
+<main id="top">
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>From job brief to payout, in one Telegram conversation.</h1>
+    <p class="sub">toby. is an AI operations manager. It tracks what your team is owed and pays them in USD₮ or naira stablecoin (cNGN) on Celo. You approve every payment.</p>
+    <p class="tg">No new app to learn. toby. lives in the Telegram you already use with clients and the people who work with you.</p>
+    <div class="ctas"><a class="btn" href="https://t.me/TobyAgntBot">Open toby. in Telegram</a><a href="#how">See a real job</a></div>
+  </div>
+  <div class="printer" id="printer">
+    <div class="slot"></div>
+    <div class="feed"><div class="rcpt big" id="heroReceipt" aria-label="Receipt for the Launch kit job"></div></div>
+  </div>
+</div></section>
+
+<style>
+.rcpt{--s:14px;position:relative;background:var(--paper);color:#000;font:13.5px/1.55 var(--mono);padding:26px 20px;
+  -webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/var(--s) 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--s) 51% repeat-x;
+  mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/var(--s) 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--s) 51% repeat-x}
+.rcpt .shop{text-align:center;font:700 26px/1 var(--sans);letter-spacing:-.03em}
+.rcpt .shop i{font-style:normal;color:var(--green)}
+.rcpt .c{text-align:center}
+.rcpt .dim{color:#4f5752}
+.rcpt .rule{overflow:hidden;white-space:nowrap;color:#6b736e;margin:8px 0;letter-spacing:1px}
+.rcpt .rule::before{content:"================================================================"}
+.rcpt .rule.d::before{content:"- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -"}
+.rcpt .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.rcpt .row>:last-child{text-align:right;white-space:nowrap}
+.rcpt .item{margin:6px 0}
+.rcpt .item b{font-weight:700}
+.rcpt .st{font-weight:700;font-size:12px}
+.rcpt .st.paid{color:var(--green)}.rcpt .st.q{color:#8a5a00}.rcpt .st.t{color:#4f5752}
+.rcpt .tot{font-weight:700;font-size:15px}
+.rcpt a{color:#0a5c39;font-weight:500}
+.rcpt.big{font-size:14px}
+</style>
+
+<style>
+.story .row2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,5vw,80px);align-items:center}
+.story .row2+.row2{margin-top:clamp(64px,8vw,112px)}
+.story .flip{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+.story .flip p{justify-self:end}
+.story p{font:clamp(21px,2vw,26px)/1.5 var(--serif);margin:0;max-width:30ch}
+.crew{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.2vw,14px);max-width:430px}
+.story .cards{justify-self:end;width:100%;max-width:430px}
+.card{background:#f2f1ec;color:#111;border-radius:3px;padding:7px 7px 9px;box-shadow:0 26px 50px -28px rgba(0,0,0,.9)}
+.card:nth-child(1){transform:rotate(-2deg)}.card:nth-child(2){transform:rotate(1.2deg) translateY(8px)}.card:nth-child(3){transform:rotate(-.8deg)}
+.pol{background:#fff;padding:5px 5px 4px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.face svg{display:block;width:100%;aspect-ratio:1}
+.cap{display:block;font:700 14px/1 var(--sans);letter-spacing:-.01em;padding:7px 2px 4px;color:#111}
+.fields{margin-top:7px;border:1.2px solid #111}
+.f{padding:2px 6px 4px;border-top:1.2px solid #111}.f:first-child{border-top:0}
+.f span{display:block;font-size:9.5px;color:#444}
+.f b{font:700 10.5px/1.3 var(--mono);text-transform:uppercase}
+.f.two{display:grid;grid-template-columns:1fr 1fr;padding:0}.f.two>div{padding:2px 6px 4px}.f.two>div+div{border-left:1.2px solid #111}
+.story .diff{color:var(--smoke);font:15px/1.5 var(--sans);margin:20px 0 0}
+.mess{position:relative;height:clamp(300px,30vw,380px)}
+.mess>*{position:absolute;box-shadow:0 20px 40px -24px rgba(0,0,0,.9)}
+.bub{background:#1f2321;color:#e9ece9;border-radius:18px 18px 18px 6px;padding:10px 14px;font-size:15px;max-width:230px}
+.bub small{display:block;color:#8c948f;font-size:11.5px;margin-bottom:2px}
+.b1{left:0;top:4%;transform:rotate(-2deg)}.b2{left:30%;top:30%;transform:rotate(1.5deg)}.b3{left:6%;top:62%;transform:rotate(-1deg)}
+.rate{right:6%;top:2%;background:var(--paper);color:#000;font:600 14px/1.4 var(--mono);padding:12px 14px;border-radius:6px;transform:rotate(3deg)}
+.rate s{color:#7a817c}
+.apps{right:0;top:40%;display:flex;gap:10px;box-shadow:none}
+.app{width:58px;height:58px;border-radius:15px;display:grid;place-items:center;font:700 13px/1 var(--sans);color:#fff;box-shadow:0 14px 30px -16px rgba(0,0,0,.9)}
+.app.x{background:linear-gradient(145deg,#3a3f8f,#22265c)}.app.y{background:linear-gradient(145deg,#a8742a,#6d4714)}
+.memo{right:10%;bottom:2%;background:#1c1c1e;color:#ffd60a;font:600 16px/1.4 -apple-system,"Segoe UI",system-ui,sans-serif;padding:14px 18px;border-radius:14px;transform:rotate(-2.5deg)}
+.memo span{display:block;color:#8e8e93;font-weight:400;font-size:12px}
+.turnrow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,5vw,80px);align-items:center;margin-top:clamp(64px,8vw,112px)}
+.turnrow .oicon{justify-self:center}
+.oicon{flex:none;width:clamp(120px,14vw,190px)}
+.oicon svg{display:block;width:100%;overflow:visible}
+.oicon .eye{transform-box:fill-box;transform-origin:center;transform:scale(1.53,.32);transition:transform .55s cubic-bezier(.3,1.6,.5,1) .15s}
+.oicon .led{opacity:0;transition:opacity .4s .75s}
+.on .oicon .eye{transform:none}.on .oicon .led{opacity:1}
+.turn p{font-weight:600;max-width:34ch}
+.who{display:block;color:var(--smoke);font-size:15px;margin-top:14px}
+@media (prefers-reduced-motion:reduce){.oicon .eye{transform:none}.oicon .led{opacity:1}}
+@media(max-width:860px){.story .row2,.story .flip,.turnrow{grid-template-columns:minmax(0,1fr)}.mess{max-width:520px}.story .flip p{justify-self:start;order:-1}.story .cards{justify-self:start}.turnrow .oicon{justify-self:start}}
+@media(max-width:600px){.mess{height:auto;display:flex;flex-direction:column;gap:12px;align-items:flex-start}.mess>*{position:static}.b2{align-self:flex-end}.rate{align-self:flex-end}.memo{align-self:center}}
+
+</style>
+<section class="sec story"><div class="wrap">
+  <div class="row2">
+    <p>For toby.'s branding, we needed three people: a designer, a reviewer, and someone to spread the word.</p>
+    <div class="cards"><div class="crew"><article class="card"><div class="pol"><div class="face"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="g3a4a42" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#3a4a42"/><stop offset="1" stop-color="#0b0d0c"/></radialGradient></defs>
+<rect width="100" height="100" fill="url(#g3a4a42)"/>
+<path d="M14 100c2-20 17-31 36-31s34 11 36 31z" fill="#2f5d8a"/>
+<rect x="43" y="56" width="14" height="16" rx="5" fill="#7a4c32"/>
+<ellipse cx="31" cy="46" rx="3.5" ry="5" fill="#7a4c32"/><ellipse cx="69" cy="46" rx="3.5" ry="5" fill="#7a4c32"/>
+<ellipse cx="50" cy="44" rx="19" ry="22" fill="#7a4c32"/>
+<path d="M31 41c0-14 9-22 19-22s19 8 19 22c-3-6-9-9-19-9s-16 3-19 9z" fill="#141010"/>
+<circle cx="43" cy="47" r="1.8" fill="#151010"/><circle cx="57" cy="47" r="1.8" fill="#151010"/>
+<path d="M45 55.5q5 3.5 10 0" stroke="#151010" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div><span class="cap">SOA</span></div>
+<div class="fields"><div class="f"><span>Job</span><b>Launch graphic</b></div><div class="f two"><div><span>Paid in</span><b>USD₮</b></div><div><span>Fee</span><b>$8</b></div></div></div></article><article class="card"><div class="pol"><div class="face"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="g4a3f33" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#4a3f33"/><stop offset="1" stop-color="#0b0d0c"/></radialGradient></defs>
+<rect width="100" height="100" fill="url(#g4a3f33)"/>
+<path d="M14 100c2-20 17-31 36-31s34 11 36 31z" fill="#c9a24b"/>
+<rect x="43" y="56" width="14" height="16" rx="5" fill="#5b3524"/>
+<ellipse cx="31" cy="46" rx="3.5" ry="5" fill="#5b3524"/><ellipse cx="69" cy="46" rx="3.5" ry="5" fill="#5b3524"/>
+<ellipse cx="50" cy="44" rx="19" ry="22" fill="#5b3524"/>
+<path d="M24 44c-4-17 9-30 26-30s30 13 26 30c-2-9-11-14-26-14S26 35 24 44z" fill="#1b1411"/><circle cx="50" cy="27" r="19" fill="#1b1411"/>
+<circle cx="43" cy="47" r="1.8" fill="#151010"/><circle cx="57" cy="47" r="1.8" fill="#151010"/>
+<path d="M45 55.5q5 3.5 10 0" stroke="#151010" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div><span class="cap">Dayo</span></div>
+<div class="fields"><div class="f"><span>Job</span><b>README review</b></div><div class="f two"><div><span>Paid in</span><b>Naira</b></div><div><span>Fee</span><b>₦7,000</b></div></div></div></article><article class="card"><div class="pol"><div class="face"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="g34404a" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#34404a"/><stop offset="1" stop-color="#0b0d0c"/></radialGradient></defs>
+<rect width="100" height="100" fill="url(#g34404a)"/>
+<path d="M14 100c2-20 17-31 36-31s34 11 36 31z" fill="#1d1f1e"/>
+<rect x="43" y="56" width="14" height="16" rx="5" fill="#8d5a3b"/>
+<ellipse cx="31" cy="46" rx="3.5" ry="5" fill="#8d5a3b"/><ellipse cx="69" cy="46" rx="3.5" ry="5" fill="#8d5a3b"/>
+<ellipse cx="50" cy="44" rx="19" ry="22" fill="#8d5a3b"/>
+<path d="M30 39c0-12 9-20 20-20s20 8 20 20H30z" fill="#e8e6df"/><path d="M50 39h26c0 3-3 5-7 5H50z" fill="#cfccc3"/><rect x="30" y="36" width="40" height="4" fill="#0f7a4d"/>
+<circle cx="43" cy="47" r="1.8" fill="#151010"/><circle cx="57" cy="47" r="1.8" fill="#151010"/>
+<path d="M45 55.5q5 3.5 10 0" stroke="#151010" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div><span class="cap">Michiie</span></div>
+<div class="fields"><div class="f"><span>Job</span><b>Quote retweet</b></div><div class="f two"><div><span>Paid in</span><b>USD₮</b></div><div><span>Fee</span><b>$4</b></div></div></div></article></div><p class="diff">Everyone needed paying differently.</p></div>
+  </div>
+  <div class="row2 flip">
+    <div class="mess" aria-label="Illustration: chat messages asking about payment, a crossed-out exchange rate, two app icons and a worried note">
+      <div class="bub b1"><small>SOA</small>which wallet should I send again?</div>
+      <div class="bub b2"><small>Dayo</small>bro, any update on my payment?</div>
+      <div class="bub b3"><small>Michiie</small>client paid you abi?</div>
+      <div class="rate">$1 = ₦<s>????</s><br>check rate again</div>
+      <div class="apps"><div class="app x" aria-hidden="true">Bank</div><div class="app y" aria-hidden="true">P2P</div></div>
+      <div class="memo"><span>Notes</span>did I pay Dayo??</div>
+    </div>
+
+    <p>Normally that's three chats, a rate check, two apps, and a note on my phone that says <em>did I pay Dayo?</em></p>
+  </div>
+  <div class="turnrow turn" id="turn">
+    <div><p>We built toby. for exactly this kind of situation. So when our own branding needed paying, we used it.</p><span class="who">Ace, who built toby.</span></div>
+    <div class="oicon"><svg viewBox="440 -560 640 600" aria-hidden="true"><use href="#obody" fill="#f5f5f0"/><rect class="eye" x="641.6" y="-300.4" width="44.5" height="104.8" rx="22.3" fill="#f5f5f0"/><rect class="eye" x="777.9" y="-300.4" width="44.5" height="104.8" rx="22.3" fill="#f5f5f0"/><circle class="led" cx="1040" cy="-60" r="40" fill="#0f7a4d"/></svg></div>
+  </div>
+</div></section>
+
+<style>
+.how{background:var(--raise)}
+.how-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(36px,6vw,96px);align-items:center;margin-top:clamp(36px,5vw,64px)}
+.stage{position:relative;justify-self:center;width:min(340px,100%)}
+.phone{position:relative;border-radius:52px;padding:12px;background:linear-gradient(145deg,#2b2f2d,#121413 45%,#1d201e);box-shadow:inset 0 0 0 1.5px #3a3f3c,0 0 0 1px #000,0 40px 80px -30px rgba(15,122,77,.45)}
+.phone::before,.phone::after{content:"";position:absolute;width:4px;border-radius:2px;background:#2a2e2c}
+.phone::before{left:-4px;top:120px;height:60px}.phone::after{right:-4px;top:150px;height:90px}
+.phone .scr{border-radius:41px;overflow:hidden;background:#000;aspect-ratio:420/778}
+.phone video{display:block;width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;left:50%;transform:translateX(-50%);bottom:-34px;font-size:13px;color:var(--smoke);white-space:nowrap}
+.inset{position:absolute;right:-46%;top:34%;width:76%;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 30px 60px -20px rgba(0,0,0,.9);opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s;pointer-events:none}
+.inset img{display:block;width:100%}
+.inset span{position:absolute;left:10px;top:8px;font-size:12px;background:rgba(0,0,0,.75);padding:3px 8px;border-radius:999px;color:var(--chalk)}
+.show-inset .inset{opacity:1;transform:none}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.steps button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 16px;width:100%;padding:20px 22px;border-radius:16px;cursor:pointer;border:1px solid transparent;transition:background .3s,border-color .3s}
+.steps button:hover{background:rgba(255,255,255,.03)}
+.steps button:focus-visible{outline:2px solid var(--signal)}
+.steps .n{grid-row:span 2;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:1px solid var(--line);color:var(--smoke);transition:all .3s}
+.steps h3{font-size:21px;line-height:1.3}
+.steps p{margin:0;color:var(--smoke);font-size:16px;line-height:1.55}
+.steps .on{background:rgba(65,209,149,.06);border-color:rgba(65,209,149,.25)}
+.steps .on .n{background:var(--green);border-color:var(--green);color:#fff}
+@media(max-width:900px){.stage{width:min(420px,100%)}.how-grid{grid-template-columns:minmax(0,1fr)}.inset{right:-8%;width:62%;top:auto;bottom:12%}}
+</style>
+<section class="sec how" id="how"><div class="wrap">
+  <h2>One message in. Everyone paid out.</h2>
+  <p class="intro">This is the real Launch kit job, recorded on 3 December. Tap a step to jump to it.</p>
+  <div class="how-grid">
+    <div class="stage" id="stage">
+      <div class="phone"><div class="scr"><video id="demo" muted playsinline loop preload="none" poster="assets/demo-poster.jpg" aria-label="Screen recording of the Launch kit job in Telegram"><source src="assets/demo.mp4" type="video/mp4"></video></div></div>
+      <div class="inset"><img src="assets/step-invite.jpg" alt="Michiie's phone: toby. asks how he'd like to be paid, Naira or USD₮"><span>Michiie's phone</span></div>
+      <div class="tag">Real recording, trimmed</div>
+    </div>
+    <ol class="steps" id="steps">
+      <li><button type="button" data-t="0"><span class="n">1</span><h3>Describe the job</h3><p>Who's on it, what they're doing and what each person gets. One message, in plain words. toby. sets it up and asks only for what's missing.</p></button></li>
+      <li><button type="button" data-t="4.2"><span class="n">2</span><h3>Approve everyone who's ready</h3><p>One button covers every person whose wallet and currency are in. toby. never guesses a currency; it asks.</p></button></li>
+      <li><button type="button" data-t="9.2"><span class="n">3</span><h3>The rest join by invite</h3><p>Michiie opens his link, picks USD₮ and sends his wallet. No sign-up. You're told at once, with an Approve button.</p></button></li>
+      <li><button type="button" data-t="16.2"><span class="n">4</span><h3>Tap Pay</h3><p>One button for the whole team. Naira stablecoin is bought from USD₮ at a live Textile FX quote, then sent.</p></button></li>
+    </ol>
+  </div>
+</div></section>
+
+<style>
+.cc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:clamp(36px,5vw,56px)}
+.cc h3.col{font-size:22px;padding-bottom:14px;border-bottom:2px solid var(--green)}
+.cc .cant h3.col{border-color:#3a3f3c}
+.cc ul{list-style:none;padding:0;margin:0}
+.cc li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.cc li h3{font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+.cc li p{margin:3px 0 0;color:var(--smoke);font-size:15px;line-height:1.5}
+.chip{font-weight:700;font-size:13.5px;padding:7px 13px;border-radius:999px;white-space:nowrap}
+.chip.yes{background:rgba(65,209,149,.13);color:var(--signal)}
+.chip.no{background:rgba(255,255,255,.07);color:var(--chalk)}
+.perm-foot{color:var(--smoke);max-width:66ch;margin:28px 0 0;font-size:16px}
+@media(max-width:760px){.cc{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec" id="control"><div class="wrap">
+  <h2>An agent with limits, not open access.</h2>
+  <p class="intro">The AI prepares everything. You authorise every payment.</p>
+  <div class="cc">
+    <div><h3 class="col">toby. can</h3><ul><li><div><h3>Set up a job from one message</h3><p>From your messages, with every change shown back to you.</p></div><span class="chip yes">Allowed</span></li><li><div><h3>Track who's owed what, across jobs</h3></div><span class="chip yes">Allowed</span></li><li><div><h3>Collect each person's wallet and currency</h3><p>By invite, or from you.</p></div><span class="chip yes">Allowed</span></li><li><div><h3>Check a client's payment on Celo</h3><p>From its transaction hash.</p></div><span class="chip yes">Allowed</span></li><li><div><h3>Prepare one Pay button for the whole team</h3></div><span class="chip yes">Allowed</span></li></ul></div>
+    <div class="cant"><h3 class="col">toby. can't</h3><ul><li><div><h3>Approve anyone for you</h3><p>Approvals only come from your buttons.</p></div><span class="chip no">Blocked</span></li><li><div><h3>Move money without your tap</h3></div><span class="chip no">Blocked</span></li><li><div><h3>Pay more than the Pay button showed</h3><p>Each button is frozen to its people, wallets and amounts.</p></div><span class="chip no">Blocked</span></li><li><div><h3>Spend past its weekly limit, or after it expires</h3><p>Enforced on Celo by the Altana wallet, not by our code.</p></div><span class="chip no">Blocked</span></li><li><div><h3>Touch the owner key, or stop the owner revoking it</h3><p>A revoked key is refused on Celo, shown below.</p></div><span class="chip no">Blocked</span></li></ul></div>
+  </div>
+  <p class="perm-foot">Payouts come from the manager's own Altana wallet, through an agent key with weekly limits, an allowlist and an expiry. USD₮ and cNGN are stablecoins on Celo; toby. doesn't make bank transfers.</p>
+</div></section>
+
+<style>
+.proof{background:var(--raise)}
+.proof-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px 40px}
+.status{display:flex;align-items:center;gap:10px;color:var(--smoke);font-size:15px;margin:16px 0 0}
+.status i{width:9px;height:9px;border-radius:50%;background:#5c635f;flex:none}
+.status.on i{background:var(--signal);box-shadow:0 0 0 4px rgba(65,209,149,.18)}
+.status.err i{background:#d9a441}
+.railnav{display:flex;gap:10px}
+.railnav button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--chalk);font:22px/1 var(--sans);cursor:pointer}
+.railnav button:hover{border-color:var(--signal)}
+.rail{display:flex;align-items:flex-start;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:36px 4px 26px;scrollbar-width:thin}
+.rail .rcpt{flex:none;scroll-snap-align:start}
+.rcpt.q{background:#d9dcd6}
+.rcpt.test{background:#e4e6e1}
+.copy{all:unset;cursor:pointer;font:700 11px/1 var(--mono);padding:6px 8px;border:1px solid #9aa29d;border-radius:6px;color:#2c322e}
+.copy:focus-visible{outline:2px solid var(--green)}
+.keys{display:grid;gap:14px;margin-top:clamp(28px,4vw,48px)}
+.key{display:grid;grid-template-columns:64px minmax(0,1fr);gap:22px;padding:22px 26px;align-items:center;border:1px solid var(--line);border-radius:20px;background:#000;align-items:start}
+.key svg{width:64px;height:64px;fill:var(--chalk)}
+.key h3{font-size:19px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.key p{margin:6px 0 0;color:var(--smoke);font-size:15.5px;line-height:1.6;max-width:80ch}
+.ident{margin:22px 0 0;color:var(--smoke);font-size:15px}
+.ident a{font-family:var(--mono);font-size:14px}
+@media(max-width:600px){.key{grid-template-columns:48px minmax(0,1fr);gap:16px}.key svg{width:48px;height:48px}}
+</style>
+<section class="sec proof" id="proof"><div class="wrap">
+  <div class="proof-top">
+    <div><h2>Proof on Celo mainnet.</h2>
+      <p class="intro" id="count">Real payouts, each one a transaction you can open on Celoscan.</p>
+      <p class="status" id="status"><i></i><span>Checking Celo…</span></p></div>
+    <div class="railnav"><button type="button" id="prev" aria-label="Previous receipts">‹</button><button type="button" id="next" aria-label="Next receipts">›</button></div>
+  </div>
+  <div class="rail" id="rail" tabindex="0" aria-label="Payout receipts"></div>
+  <div class="keys">
+    <div class="key">
+      <svg viewBox="440 -560 580 600" aria-hidden="true"><use href="#obody"/><rect x="630" y="-262" width="68" height="34" rx="17"/><rect x="766" y="-262" width="68" height="34" rx="17"/></svg>
+      <div><h3>Agent key 1 <span class="chip no" id="k1">Revoked</span></h3><p>Revoked by the owner on 29 Nov 2026 with the owner's key, outside the bot. The same key then tried to pay $0.01 and Celo refused it. <a href="https://celoscan.io/tx/0x8e28ba3c3b6b15956b33d9f47be37ed0733e99f22aa5ead746e5dbc56208dde7">Revoke transaction</a>, <a href="https://github.com/VibeCodeWithAce/Toby/blob/main/JUDGES.md">full evidence</a>.</p></div>
+    </div>
+    <div class="key">
+      <svg viewBox="440 -560 580 600" aria-hidden="true" id="k2face"><use href="#obody"/><rect x="641.6" y="-300.4" width="44.5" height="104.8" rx="22.3"/><rect x="777.9" y="-300.4" width="44.5" height="104.8" rx="22.3"/></svg>
+      <div><h3>Agent key 2 <span class="chip yes" id="k2">Active</span></h3><p>Up to $1,000 a week in USD₮ and ₦500,000 a week in cNGN. May only call USD₮, cNGN and Textile FX. <span id="k2exp">Expires 6 Dec 2026, 21:03 Lagos time.</span> <a href="https://celoscan.io/tx/0x880f3e9adfa1805ea39bb51d716fea891f79d975b7d1b8e0340c0d1a0c1da90a">Grant transaction</a>.</p></div>
+    </div>
+  </div>
+  <p class="ident">Registered as agent #10171 on ERC-8004. Wallet <a href="https://celoscan.io/address/0x36C696e12A9343d193Dc446B76c77f601bC95cb4">0x36C6…5cb4</a>.</p>
+</div></section>
+</main>
+
+<style>
+.foot{border-top:1px solid var(--line);padding:56px 0 64px}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:32px}
+.foot svg{height:30px;width:auto}
+.foot p{margin:14px 0 0;color:var(--smoke);font-size:15px;max-width:40ch}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-weight:500}
+.foot ul a{color:var(--chalk);text-decoration:none}.foot ul a:hover{color:var(--signal)}
+</style>
+<footer class="foot"><div class="wrap">
+  <div><svg viewBox="16 -660 2440 870" aria-hidden="true"><use href="#wordmark"/></svg>
+    <p>Built on Celo with Textile FX and Altana, for Agents Open for Business. Open source under the MIT licence.</p></div>
+  <ul><li><a href="https://t.me/TobyAgntBot">Open in Telegram</a></li><li><a href="https://github.com/VibeCodeWithAce/Toby">Code on GitHub</a></li><li><a href="https://github.com/VibeCodeWithAce/Toby/blob/main/JUDGES.md">Evidence for judges</a></li></ul>
+</div></footer>
+
+<script>
+{
+const WALLET='0x36c696e12a9343d193dc446b76c77f601bc95cb4';
+const KEYSTORE='0x83b30935f36d6ccf9B1ec3b5E47F2866b97cd27c';
+const KEYS={k1:'0x768d5a1141015a775d4cf21c22585f8f755bae48b397962fd79e3766263983dc',k2:'0xea4889a1183c7dbddd6730b4e152d2b9e3e955ce346a5c6155595832c60c8816'};
+const K2_EXPIRY=1796587409;
+// Launch kit: the real job. Dayo's naira payout is retried when Textile has naira liquidity; add his hash here and he flips to PAID.
+const JOB={name:'LAUNCH KIT',no:1,when:'3 DEC 2026  01:07 WAT',budget:'$20.00',items:[
+  {who:'SOA',what:'Launch graphic',amt:'$8.00',usd:8,cur:'USD₮',hash:'0xa21b7211fb0ce33db91e968469696eeca035abac353ae46a7023ab147c803674'},
+  {who:'Michiie',what:'Quote retweet',amt:'$4.00',usd:4,cur:'USD₮',hash:'0x85dd3662f8af2a50698695c72470d81f8f703d23d062297f898bb9a2cb21c187'},
+  {who:'Dayo',what:'README review',amt:'₦7,000',ngn:7000,cur:'cNGN',hash:''}]};
+// Earlier test payouts, all to one team wallet while building. Labelled by what they tested.
+const TESTS=[
+  {what:'Pay button, naira',amt:'₦1,500',cur:'cNGN via Textile FX',date:'29 NOV 2026',hash:'0x98a05e6da153bb89c424176e9b11cd5464eabae6d0683dd8f51197be5c171188'},
+  {what:'First naira transfer',amt:'₦2,000',cur:'cNGN via Textile FX',date:'29 NOV 2026',hash:'0x4f48fc395cb6a4eb61cdfb2ab8848641843358acfc04b75be4875518a0400c17'},
+  {what:'Pay button, dollars',amt:'$0.10',cur:'USD₮',date:'28 NOV 2026',hash:'0x292444ee9e2d382303964ce0254db82732e4f2e3c39643308e16f1ba84c0f28c'},
+  {what:'First USD₮ transfer',amt:'$0.50',cur:'USD₮',date:'28 NOV 2026',hash:'0x177ab08e5a848566609b5bbac3d2a33ce75a32c5fe2352ea2d94546d6e890d73'}];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sh=h=>h.slice(0,6)+'…'+h.slice(-4);
+const tx=h=>`<a href="https://celoscan.io/tx/${esc(h)}">${esc(sh(h))}</a>`;
+const copyBtn=h=>`<button type="button" class="copy" data-copy="${esc(h)}" aria-label="Copy transaction hash">COPY</button>`;
+const st=i=>i.hash?`<span class="st paid" data-tx="${esc(i.hash)}">PAID</span>`:'<span class="st q">QUEUED</span>';
+
+// Hero: one itemised receipt for the job
+const paidUsd=JOB.items.filter(i=>i.hash&&i.usd).reduce((a,i)=>a+i.usd,0);
+const owed=JOB.items.filter(i=>!i.hash).map(i=>i.amt);
+document.getElementById('heroReceipt').innerHTML=`
+  <div class="shop">toby<i>.</i></div>
+  <div class="c dim" style="margin-top:8px">${esc(JOB.name)}, JOB #${JOB.no}</div><div class="c dim">${esc(JOB.when)}</div>
+  <div class="rule d"></div>
+  ${JOB.items.map(i=>`<div class="item"><div class="row"><b>${esc(i.who.toUpperCase())}</b><span>${esc(i.amt)}</span></div><div class="row dim"><span>${esc(i.what)}, ${esc(i.cur)}</span>${st(i)}</div></div>`).join('')}
+  <div class="rule"></div>
+  <div class="row"><span>CLIENT BUDGET</span><span>${esc(JOB.budget)}</span></div>
+  <div class="row"><span>PAID OUT</span><span>$${paidUsd.toFixed(2)}</span></div>
+  <div class="row tot"><span>STILL OWED</span><span>${owed.length?esc(owed.join(' + ')):'0.00'}</span></div>
+  <div class="rule"></div>
+  <div class="row"><span>APPROVED BY</span><span>OWNER, ONE TAP</span></div>
+  <div class="row"><span>NETWORK</span><span>CELO MAINNET</span></div>
+  ${JOB.items.filter(i=>i.hash).map(i=>`<div class="row"><span>TX ${esc(i.who.toUpperCase())}</span><span>${tx(i.hash)}</span></div>`).join('')}
+  <div class="rule"></div>
+  <div class="c">PAID ONLY ON YOUR APPROVAL.</div>`;
+
+// Proof rail: individual receipts in three states, varying length
+const one=(i,w)=>`<article class="rcpt${i.hash?'':' q'}" style="width:${w}px">
+  <div class="row dim"><span>${esc(JOB.name)}</span><span>${i.hash?'3 DEC 2026':'QUEUED'}</span></div>
+  <div class="rule d"></div><div class="row"><b>${esc(i.who.toUpperCase())}</b>${st(i)}</div><div class="dim">${esc(i.what)}</div>
+  <div class="row tot" style="font-size:22px;margin:10px 0 2px"><span>${esc(i.amt)}</span></div><div class="dim">${esc(i.cur)}${i.cur==='cNGN'?' via Textile FX':' on Celo'}</div>
+  <div class="rule d"></div>${i.hash?`<div class="row"><span>${tx(i.hash)}</span>${copyBtn(i.hash)}</div>`:'<div class="dim">Waiting for naira liquidity on Textile FX. Nothing is sent until a firm quote is available.</div>'}</article>`;
+const test=(t,w)=>`<article class="rcpt test" style="width:${w}px">
+  <div class="row dim"><span>TEST PAYOUT</span><span>${esc(t.date)}</span></div><div class="rule d"></div>
+  <div class="row"><b>${esc(t.what.toUpperCase())}</b><span class="st t" data-tx="${esc(t.hash)}">TEST</span></div>
+  <div class="row tot" style="font-size:20px;margin:8px 0 2px"><span>${esc(t.amt)}</span></div><div class="dim">${esc(t.cur)}, team wallet</div>
+  <div class="rule d"></div><div class="row"><span>${tx(t.hash)}</span>${copyBtn(t.hash)}</div></article>`;
+const widths=[268,252,284,246,262,240,258];
+const rail=document.getElementById('rail');
+rail.innerHTML=JOB.items.map((i,k)=>one(i,widths[k])).join('')+TESTS.map((t,k)=>test(t,widths[k+3])).join('');
+const confirmed=JOB.items.filter(i=>i.hash).length+TESTS.length;
+document.getElementById('count').textContent=`${confirmed} confirmed payouts on Celo mainnet, in USD₮ and cNGN. Each one opens on Celoscan.`;
+
+document.addEventListener('click',e=>{const b=e.target.closest('.copy');if(!b)return;
+  navigator.clipboard.writeText(b.dataset.copy).then(()=>{b.textContent='COPIED';setTimeout(()=>b.textContent='COPY',1600)}).catch(()=>{b.textContent='SELECT';});});
+
+// The o turns on when the closing line scrolls into view
+const turn=document.getElementById('turn');
+new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){turn.classList.add('on');o.disconnect()}}),{threshold:.6}).observe(turn);
+
+// Rail controls
+const stepW=()=>Math.min(rail.clientWidth*.8,560);
+document.getElementById('prev').addEventListener('click',()=>rail.scrollBy({left:-stepW(),behavior:'smooth'}));
+document.getElementById('next').addEventListener('click',()=>rail.scrollBy({left:stepW(),behavior:'smooth'}));
+rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();rail.scrollBy({left:(e.key==='ArrowRight'?1:-1)*stepW(),behavior:'smooth'})}});
+
+// Hero receipt prints once on load
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('printer').classList.add('go')));
+
+// How it works: video and steps in sync
+const demo=document.getElementById('demo'),stage=document.getElementById('stage');
+const btns=[...document.querySelectorAll('#steps button')];const marks=btns.map(b=>+b.dataset.t);
+const mark=t=>{let k=0;marks.forEach((m,i)=>{if(t>=m)k=i});btns.forEach((b,i)=>b.classList.toggle('on',i===k));stage.classList.toggle('show-inset',k===2)};
+mark(0);
+demo.addEventListener('timeupdate',()=>mark(demo.currentTime));
+btns.forEach(b=>b.addEventListener('click',()=>{demo.currentTime=+b.dataset.t;mark(+b.dataset.t);demo.play().catch(()=>{})}));
+if(!still){const io=new IntersectionObserver(es=>es.forEach(e=>{e.isIntersecting?demo.play().catch(()=>{}):demo.pause()}),{threshold:.4});io.observe(demo)}
+
+// Key 2 expiry, from the grant transaction
+const k2exp=document.getElementById('k2exp'),k2=document.getElementById('k2'),k2face=document.getElementById('k2face');
+const closeEyes=svg=>svg.querySelectorAll('rect').forEach((r,i)=>{r.setAttribute('x',i?766:630);r.setAttribute('y',-262);r.setAttribute('width',68);r.setAttribute('height',34);r.setAttribute('rx',17)});
+const left=()=>{const s=K2_EXPIRY-Date.now()/1000;if(s<=0)return null;const h=Math.floor(s/3600);return h>=24?`Expires in ${Math.floor(h/24)} d ${h%24} h (6 Dec 2026, 21:03 Lagos time).`:`Expires in ${h} h ${Math.floor(s%3600/60)} min (6 Dec 2026, 21:03 Lagos time).`};
+const setK2=v=>{const t=left();if(t&&v!==false){k2exp.textContent=t;k2.textContent='Active';k2.className='chip yes'}else{k2exp.textContent=t?'Not valid on Celo right now.':'Expired on 6 Dec 2026, 21:03 Lagos time.';k2.textContent=t?'Not active':'Expired';k2.className='chip no';closeEyes(k2face)}};
+setK2(undefined);
+
+// Live checks against Celo's public RPC, with a last-checked time; on failure we say so and keep the recorded values.
+const status=document.getElementById('status'),stx=status.querySelector('span');
+const rpc=(method,params)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),7000);
+  return fetch('https://forno.celo.org',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:c.signal}).then(r=>r.json()).then(j=>{clearTimeout(t);if(j.error)throw new Error(j.error.message);return j.result})};
+const valid=id=>rpc('eth_call',[{to:KEYSTORE,data:'0x8fd4f06b'+WALLET.slice(2).padStart(64,'0')+id.slice(2)},'latest']).then(r=>BigInt(r)!==0n);
+(async()=>{
+  try{
+    const [v1,v2]=await Promise.all([valid(KEYS.k1),valid(KEYS.k2)]);
+    const k1=document.getElementById('k1');k1.textContent=v1?'Valid':'Revoked';k1.className=v1?'chip yes':'chip no';
+    setK2(v2);
+    const tags=[...document.querySelectorAll('[data-tx]')],ok={};
+    await Promise.all([...new Set(tags.map(s=>s.dataset.tx))].map(h=>rpc('eth_getTransactionReceipt',[h]).then(r=>{ok[h]=!!r&&r.status==='0x1'}).catch(()=>{})));
+    tags.forEach(s=>{if(ok[s.dataset.tx])s.textContent+=' ✓'});
+    const now=new Date();status.classList.add('on');stx.textContent=`Checked on Celo at ${now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}: key status and every receipt above.`;
+  }catch(e){status.classList.add('err');stx.textContent="Couldn't reach Celo from this page just now. Showing the recorded results; every link opens the transaction on Celoscan."}
+})();
+}
+</script>
+</body>
+</html>
