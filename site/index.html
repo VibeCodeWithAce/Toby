@@ -201,12 +201,17 @@ h1,h2,h3{font-weight:700;letter-spacing:-.025em;margin:0;text-wrap:balance}
 .how{background:var(--raise)}
 .how-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,5vw,80px);align-items:center}
 .how-grid .steps{margin-top:18px}
-.stage{position:relative;justify-self:center;width:min(320px,100%,calc((100vh - 175px) * .5))}
+.stage{position:relative;justify-self:center;width:min(100%,clamp(270px,calc((100vh - 150px) * .45),310px))}
 .phone{position:relative;border-radius:46px;padding:10px;background:linear-gradient(145deg,#2b2f2d,#121413 45%,#1d201e);box-shadow:inset 0 0 0 1.5px #3a3f3c,0 0 0 1px #000,0 40px 80px -30px rgba(15,122,77,.45)}
 .phone::before,.phone::after{content:"";position:absolute;width:4px;border-radius:2px;background:#2a2e2c}
 .phone::before{left:-4px;top:120px;height:60px}.phone::after{right:-4px;top:150px;height:90px}
-.phone .scr{border-radius:37px;overflow:hidden;background:#000;aspect-ratio:420/778}
-.phone video{display:block;width:100%;height:100%;object-fit:cover}
+.phone .scr{border-radius:37px;overflow:hidden;background:#000;aspect-ratio:9/19.4;display:flex;flex-direction:column;container-type:inline-size}
+.sbar{flex:0 0 7%;display:flex;justify-content:space-between;align-items:center;padding:0 9% 0 11%;color:#fff;font:600 clamp(10px,4.4cqi,13px)/1 var(--sans);position:relative}
+.sbar .isl{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:31%;height:46%;border-radius:999px;background:#0d0d0d;box-shadow:inset 0 0 0 1px #1c1c1c}
+.sbar svg{height:clamp(9px,3.8cqi,12px);width:auto;display:block}
+.home{flex:1;display:grid;place-items:center;background:#1c1c1e}
+.home i{width:36%;height:4px;border-radius:9px;background:#e8e8e8}
+.phone video{display:block;width:100%;aspect-ratio:886/1642;flex:none;object-fit:cover}
 .tag{position:absolute;left:50%;transform:translateX(-50%);bottom:-28px;font-size:13px;color:var(--smoke);white-space:nowrap}
 .inset{position:absolute;right:-46%;top:34%;width:76%;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 30px 60px -20px rgba(0,0,0,.9);opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s;pointer-events:none}
 .inset img{display:block;width:100%}
@@ -226,7 +231,7 @@ h1,h2,h3{font-weight:700;letter-spacing:-.025em;margin:0;text-wrap:balance}
 <section class="sec how" id="how"><div class="wrap">
   <div class="how-grid">
     <div class="stage" id="stage">
-      <div class="phone"><div class="scr"><video id="demo" muted playsinline loop preload="none" poster="assets/demo-poster.jpg" aria-label="Screen recording of the Launch kit job in Telegram"><source src="assets/demo.mp4" type="video/mp4"></video></div></div>
+      <div class="phone"><div class="scr"><div class="sbar" aria-hidden="true"><span>01:06</span><span class="isl"></span><svg viewBox="0 0 64 14"><rect x="0" y="8" width="3.5" height="6" rx="1" fill="#fff"/><rect x="5.5" y="5.5" width="3.5" height="8.5" rx="1" fill="#fff"/><rect x="11" y="3" width="3.5" height="11" rx="1" fill="#fff"/><rect x="16.5" y="0" width="3.5" height="14" rx="1" fill="#fff"/><path d="M31 13.2a1.6 1.6 0 1 1 0-.1zM26.2 8.6a6.8 6.8 0 0 1 9.6 0l-1.4 1.4a4.8 4.8 0 0 0-6.8 0zM23.4 5.8a10.8 10.8 0 0 1 15.2 0l-1.4 1.4a8.8 8.8 0 0 0-12.4 0z" fill="#fff"/><rect x="43" y="1.5" width="18" height="11" rx="3" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="45" y="3.5" width="11" height="7" rx="1.5" fill="#fff"/><rect x="62" y="5" width="1.8" height="4" rx=".9" fill="#fff" fill-opacity=".5"/></svg></div><video id="demo" muted playsinline loop preload="none" poster="assets/demo-poster.jpg" aria-label="Screen recording of the Launch kit job in Telegram"><source src="assets/demo.mp4" type="video/mp4"></video><div class="home" aria-hidden="true"><i></i></div></div></div>
       <div class="inset"><img src="assets/step-invite.jpg" alt="Michiie's phone: toby. asks how he'd like to be paid, Naira or USD₮"><span>Michiie's phone</span></div>
       <div class="tag">Real recording, trimmed</div>
     </div>
