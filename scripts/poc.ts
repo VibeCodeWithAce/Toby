@@ -13,6 +13,7 @@
  *   npx tsx scripts/poc.ts pay-usdt 0xPayee 1
  *   npx tsx scripts/poc.ts verify 0xTxHash
  *   npx tsx scripts/poc.ts revoke [payee]     # evidence run: key works → owner revokes → same key refused
+ *   npx tsx scripts/poc.ts revoke-finish      # finish a revoke whose relay leg didn't confirm, then show the refusal
  */
 import { mkdirSync, readFileSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
 import { privateKeyToAddress } from "viem/accounts";
@@ -229,8 +230,60 @@ async function main() {
       return;
     }
 
+    case "revoke-finish": {
+      // Finishes a revoke whose relay leg didn't confirm (e.g. the Altana relay was unreachable).
+      // revokeSession only acts on what is still pending, so this is safe to run more than once.
+      const wallet = walletAddress();
+      const s = session();
+      const payee = (a1 ? normaliseWallet(a1) : wallet) as Address;
+      const amount = toAtomic("0.01", "USDT");
+      const pay = () => agentExecute(s, usdtPayoutCalls({ payStep: { kind: "direct", payee, amount } }));
+      const ev: Record<string, unknown> = {
+        wallet,
+        agentKeyAddress: privateKeyToAddress(requireKey("SESSION_PRIVATE_KEY")),
+        keyId: sessionKeyId(s),
+        expires: when(s.expiry),
+        checkedAt: when(Math.floor(Date.now() / 1000)),
+        note: "Finishing an earlier revoke whose relay leg did not confirm",
+      };
+      console.log("1. Where the revoke stands");
+      console.log(`   agent key ${ev.agentKeyAddress}, keyId ${ev.keyId}`);
+      ev.validBefore = await isAgentKeyValidOnchain(wallet, s);
+      console.log(`   Altana KeyStore says valid: ${ev.validBefore}`);
+
+      console.log("2. Toby finishes the revoke with his own admin key (only pending legs are sent)");
+      const admin = adminFromKey(ownerKey(), wallet);
+      const r = await revokeAgentSession({ admin, session: s });
+      const txs = [r.transactionHash, ...(r.legs ?? []).map((l) => (l as { transactionHash?: string }).transactionHash)].filter(Boolean);
+      ev.revokeStatus = r.status;
+      ev.revokeTxs = [...new Set(txs)];
+      console.log(`   status ${r.status}`);
+      for (const t of ev.revokeTxs as string[]) console.log(`   https://celoscan.io/tx/${t}`);
+      if (r.status !== "revoked") throw new Error(`Revoke still not complete: ${JSON.stringify(r.legs)}. Check your connection and run this again.`);
+
+      ev.validAfter = await isAgentKeyValidOnchain(wallet, s);
+      console.log(`3. Altana KeyStore says valid now: ${ev.validAfter}`);
+
+      console.log("4. The SAME key tries a $0.01 payment");
+      const walletBefore = await getBalances(wallet);
+      try {
+        const bad = await pay();
+        ev.afterRevoke = { refused: false, tx: bad.transactionHash };
+        console.log(`   ❌ UNEXPECTED: it went through: ${bad.transactionHash}`);
+      } catch (e) {
+        ev.afterRevoke = { refused: true, error: (e as Error).message };
+        console.log(`   ✅ refused: ${(e as Error).message}`);
+      }
+      const walletAfter = await getBalances(wallet);
+      ev.walletUsdtUnchanged = walletBefore.usdt === walletAfter.usdt;
+      console.log(`   wallet balance unchanged: ${ev.walletUsdtUnchanged}`);
+      console.log(`Saved: ${saveEvidence("revoke-finish", ev)}`);
+      console.log("Next: npm run poc new-key → new SESSION_PRIVATE_KEY in .env → npm run poc grant <days> <usd> <naira> → restart the bot.");
+      return;
+    }
+
     default:
-      console.log("Commands: new-key | move-owner-key | setup | grant <days> <usd/week> <naira/week> | pay-naira <wallet> <naira> | pay-usdt <wallet> <usd> | verify <hash> | revoke [payee]");
+      console.log("Commands: new-key | move-owner-key | setup | grant <days> <usd/week> <naira/week> | pay-naira <wallet> <naira> | pay-usdt <wallet> <usd> | verify <hash> | revoke [payee] | revoke-finish");
   }
 }
 

@@ -1,0 +1,17 @@
+{
+  "wallet": "0x36C696e12A9343d193Dc446B76c77f601bC95cb4",
+  "agentKeyAddress": "0x8a810AfE9F9f7C3AEe1bb001b33Db1F115271027",
+  "keyId": "0xea4889a1183c7dbddd6730b4e152d2b9e3e955ce346a5c6155595832c60c8816",
+  "expires": "2026-12-06T20:03:29.000Z (Lagos 06/12/2026, 21:03:29)",
+  "checkedAt": "2026-12-04T18:50:37.000Z (Lagos 04/12/2026, 19:50:37)",
+  "note": "Finishing an earlier revoke whose relay leg did not confirm",
+  "validBefore": false,
+  "revokeStatus": "revoked",
+  "revokeTxs": [],
+  "validAfter": false,
+  "afterRevoke": {
+    "refused": true,
+    "error": "Key hash 0x56d6d02eb4ce3a698b1e787d3cb61f5c0860acaecbdf846a8219485133efff45 is unknown. Try again; the debug log has the whole failure."
+  },
+  "walletUsdtUnchanged": true
+}

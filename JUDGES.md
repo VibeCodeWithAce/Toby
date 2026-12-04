@@ -56,9 +56,10 @@ fee in USD₮ and Textile's ~0.02% fee.
 | Key | Granted | Limits | Status |
 | --- | --- | --- | --- |
 | #1 | 28 Nov 16:38, [`0xfc7be818…2d7544db`](https://celoscan.io/tx/0xfc7be8180f5ea23711f4f43d0b52d6aa8912e40da663a78f6c0044602d7544db) | $10/week USD₮, ₦20,000/week cNGN, 3-day expiry | **Revoked** 29 Nov (below) |
-| #2 | 29 Nov 21:03, [`0x880f3e9a…0c1da90a`](https://celoscan.io/tx/0x880f3e9adfa1805ea39bb51d716fea891f79d975b7d1b8e0340c0d1a0c1da90a) | $1,000/week USD₮, ₦500,000/week cNGN, expires 6 Dec 21:03 Lagos | Active; record in `evidence/grant-*.json` |
+| #2 | 29 Nov 21:03, [`0x880f3e9a…0c1da90a`](https://celoscan.io/tx/0x880f3e9adfa1805ea39bb51d716fea891f79d975b7d1b8e0340c0d1a0c1da90a) | $1,000/week USD₮, ₦500,000/week cNGN, expires 6 Dec 21:03 Lagos | **Revoked** 4 Dec 19:45 Lagos: $0.01 positive control [`0x555555a9…22d2f3`](https://celoscan.io/tx/0x555555a9f1f91e988fcb027d2360a27b9a8332e02a5d0ce81b18854dbb22d2f3), then KeyStore `KeyRevoked` [`0x5e450385…9250325`](https://celoscan.io/tx/0x5e45038535e6e0c44d0d5c05ae6346ec94aa081fd85995df3237e11449250325); the relay leg was finished with `revoke-finish`, then the same key's $0.01 retry was **refused** ("Key hash … is unknown"), wallet balance unchanged. Record: `evidence/revoke-finish-2026-12-04T18-50-46-494Z.json` |
+| #3 | 4 Dec 19:58, [`0x3c2fa853…c9436976`](https://celoscan.io/tx/0x3c2fa8538ac52e9b3420c66defe51da81d775f2cbfcbe0b6fdb3f7ddc9436976) | $100/week USD₮, ₦100,000/week cNGN, expires 14 Dec 19:58 Lagos | **Active** through judging; keyId `0xde3d3855…6cfe4e70` |
 
-Both keys may call only: USD₮ `approve` (for Textile), Textile's reactor (the swap), and USD₮/cNGN
+All keys may call only: USD₮ `approve` (for Textile), Textile's reactor (the swap), and USD₮/cNGN
 `transfer`. Relay fees are paid in USD₮.
 
 ## Altana revoke

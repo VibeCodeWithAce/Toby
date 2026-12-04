@@ -319,8 +319,12 @@ h1,h2,h3{font-weight:700;letter-spacing:-.025em;margin:0;text-wrap:balance}
       <div><h3>Agent key 1 <span class="chip no" id="k1">Revoked</span></h3><p>Revoked by the owner on 29 Nov 2026 with the owner's key, outside the bot. The same key then tried to pay $0.01 and Celo refused it. <a href="https://celoscan.io/tx/0x8e28ba3c3b6b15956b33d9f47be37ed0733e99f22aa5ead746e5dbc56208dde7">Revoke transaction</a>, <a href="https://github.com/VibeCodeWithAce/Toby/blob/main/JUDGES.md">full evidence</a>.</p></div>
     </div>
     <div class="key">
-      <svg viewBox="440 -560 580 600" aria-hidden="true" id="k2face"><use href="#obody"/><rect x="641.6" y="-300.4" width="44.5" height="104.8" rx="22.3"/><rect x="777.9" y="-300.4" width="44.5" height="104.8" rx="22.3"/></svg>
-      <div><h3>Agent key 2 <span class="chip yes" id="k2">Active</span></h3><p>Up to $1,000 a week in USD₮ and ₦500,000 a week in cNGN. May only call USD₮, cNGN and Textile FX. <span id="k2exp">Expires 6 Dec 2026, 21:03 Lagos time.</span> <a href="https://celoscan.io/tx/0x880f3e9adfa1805ea39bb51d716fea891f79d975b7d1b8e0340c0d1a0c1da90a">Grant transaction</a>.</p></div>
+      <svg viewBox="440 -560 580 600" aria-hidden="true"><use href="#obody"/><rect x="630" y="-262" width="68" height="34" rx="17"/><rect x="766" y="-262" width="68" height="34" rx="17"/></svg>
+      <div><h3>Agent key 2 <span class="chip no" id="k2">Revoked</span></h3><p>Used for the Launch kit payouts, with caps of $1,000 a week in USD₮ and ₦500,000 in cNGN. Revoked by the owner on 4 Dec 2026, after a $0.01 positive-control payment. The same key then tried to pay $0.01 and Celo refused it; the wallet balance didn't change. <a href="https://celoscan.io/tx/0x5e45038535e6e0c44d0d5c05ae6346ec94aa081fd85995df3237e11449250325">Revoke transaction</a>.</p></div>
+    </div>
+    <div class="key">
+      <svg viewBox="440 -560 580 600" aria-hidden="true" id="k3face"><use href="#obody"/><rect x="641.6" y="-300.4" width="44.5" height="104.8" rx="22.3"/><rect x="777.9" y="-300.4" width="44.5" height="104.8" rx="22.3"/></svg>
+      <div><h3>Agent key 3 <span class="chip yes" id="k3">Active</span></h3><p>Up to $100 a week in USD₮ and ₦100,000 a week in cNGN. May only call USD₮, cNGN and Textile FX. <span id="k3exp">Expires 14 Dec 2026, 19:58 Lagos time.</span> <a href="https://celoscan.io/tx/0x3c2fa8538ac52e9b3420c66defe51da81d775f2cbfcbe0b6fdb3f7ddc9436976">Grant transaction</a>.</p></div>
     </div>
   </div>
   <p class="ident">Registered as agent #10171 on ERC-8004. Wallet <a href="https://celoscan.io/address/0x36C696e12A9343d193Dc446B76c77f601bC95cb4">0x36C6…5cb4</a>.</p>
@@ -345,8 +349,8 @@ h1,h2,h3{font-weight:700;letter-spacing:-.025em;margin:0;text-wrap:balance}
 {
 const WALLET='0x36c696e12a9343d193dc446b76c77f601bc95cb4';
 const KEYSTORE='0x83b30935f36d6ccf9B1ec3b5E47F2866b97cd27c';
-const KEYS={k1:'0x768d5a1141015a775d4cf21c22585f8f755bae48b397962fd79e3766263983dc',k2:'0xea4889a1183c7dbddd6730b4e152d2b9e3e955ce346a5c6155595832c60c8816'};
-const K2_EXPIRY=1796587409;
+const KEYS={k1:'0x768d5a1141015a775d4cf21c22585f8f755bae48b397962fd79e3766263983dc',k2:'0xea4889a1183c7dbddd6730b4e152d2b9e3e955ce346a5c6155595832c60c8816',k3:'0xde3d3855d98c93e02dc10b906c30460a39ec22033646f552fa36af2e6cfe4e70'};
+const K3_EXPIRY=1797274685;
 // Launch kit: the real job. All three paid on Celo mainnet (Dayo's naira on the retry, 4 Dec).
 const JOB={name:'LAUNCH KIT',no:1,when:'PAID 3 AND 4 DEC 2026',budget:'$20.00',items:[
   {who:'SOA',what:'Launch graphic',amt:'$8.00',usd:8,cur:'USD₮',date:'3 DEC 2026',hash:'0xa21b7211fb0ce33db91e968469696eeca035abac353ae46a7023ab147c803674'},
@@ -445,11 +449,11 @@ btns.forEach(b=>b.addEventListener('click',()=>{demo.currentTime=+b.dataset.t;ma
 if(!still){const io=new IntersectionObserver(es=>es.forEach(e=>{e.isIntersecting?demo.play().catch(()=>{}):demo.pause()}),{threshold:.4});io.observe(demo)}
 
 // Key 2 expiry, from the grant transaction
-const k2exp=document.getElementById('k2exp'),k2=document.getElementById('k2'),k2face=document.getElementById('k2face');
+const k3exp=document.getElementById('k3exp'),k3=document.getElementById('k3'),k3face=document.getElementById('k3face');
 const closeEyes=svg=>svg.querySelectorAll('rect').forEach((r,i)=>{r.setAttribute('x',i?766:630);r.setAttribute('y',-262);r.setAttribute('width',68);r.setAttribute('height',34);r.setAttribute('rx',17)});
-const left=()=>{const s=K2_EXPIRY-Date.now()/1000;if(s<=0)return null;const h=Math.floor(s/3600);return h>=24?`Expires in ${Math.floor(h/24)} d ${h%24} h (6 Dec 2026, 21:03 Lagos time).`:`Expires in ${h} h ${Math.floor(s%3600/60)} min (6 Dec 2026, 21:03 Lagos time).`};
-const setK2=v=>{const t=left();if(t&&v!==false){k2exp.textContent=t;k2.textContent='Active';k2.className='chip yes'}else{k2exp.textContent=t?'Not valid on Celo right now.':'Expired on 6 Dec 2026, 21:03 Lagos time.';k2.textContent=t?'Not active':'Expired';k2.className='chip no';closeEyes(k2face)}};
-setK2(undefined);
+const left=()=>{const s=K3_EXPIRY-Date.now()/1000;if(s<=0)return null;const h=Math.floor(s/3600);return h>=24?`Expires in ${Math.floor(h/24)} d ${h%24} h (14 Dec 2026, 19:58 Lagos time).`:`Expires in ${h} h ${Math.floor(s%3600/60)} min (14 Dec 2026, 19:58 Lagos time).`};
+const setK3=v=>{const t=left();if(t&&v!==false){k3exp.textContent=t;k3.textContent='Active';k3.className='chip yes'}else{k3exp.textContent=t?'Not valid on Celo right now.':'Expired on 14 Dec 2026, 19:58 Lagos time.';k3.textContent=t?'Not active':'Expired';k3.className='chip no';closeEyes(k3face)}};
+setK3(undefined);
 
 // Live checks against Celo's public RPC, with a last-checked time; on failure we say so and keep the recorded values.
 const status=document.getElementById('status'),stx=status.querySelector('span');
@@ -458,9 +462,10 @@ const rpc=(method,params)=>{const c=new AbortController();const t=setTimeout(()=
 const valid=id=>rpc('eth_call',[{to:KEYSTORE,data:'0x8fd4f06b'+WALLET.slice(2).padStart(64,'0')+id.slice(2)},'latest']).then(r=>BigInt(r)!==0n);
 (async()=>{
   try{
-    const [v1,v2]=await Promise.all([valid(KEYS.k1),valid(KEYS.k2)]);
+    const [v1,v2,v3]=await Promise.all([valid(KEYS.k1),valid(KEYS.k2),valid(KEYS.k3)]);
     const k1=document.getElementById('k1');k1.textContent=v1?'Valid':'Revoked';k1.className=v1?'chip yes':'chip no';
-    setK2(v2);
+    const k2=document.getElementById('k2');k2.textContent=v2?'Valid':'Revoked';k2.className=v2?'chip yes':'chip no';
+    setK3(v3);
     const tags=[...document.querySelectorAll('[data-tx]')],ok={};
     await Promise.all([...new Set(tags.map(s=>s.dataset.tx))].map(h=>rpc('eth_getTransactionReceipt',[h]).then(r=>{ok[h]=!!r&&r.status==='0x1'}).catch(()=>{})));
     tags.forEach(s=>{if(ok[s.dataset.tx])s.textContent+=' ✓'});
