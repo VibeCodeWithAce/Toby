@@ -1,13 +1,13 @@
 # Toby's Agent: evidence for judges
 
-Site: https://toby-site-omega.vercel.app (live key status and receipts read from Celo) · Bot: https://t.me/TobyAgntBot
+Site: https://tobyagnt.vercel.app (live key status and receipts read from Celo) · Bot: https://t.me/TobyAgntBot
 
 Every claim in the README maps to a Celo mainnet transaction or a saved evidence file below.
 All payouts and agent actions are relayed through Altana and tagged (ERC-8021) with
 `altana`, `tobys_agent` and our hackathon code `celo_0d27743c946b`.
 
 - **Toby's Altana wallet (payer):** [`0x36C696e12A9343d193Dc446B76c77f601bC95cb4`](https://celoscan.io/address/0x36C696e12A9343d193Dc446B76c77f601bC95cb4)
-- **Agent identity (ERC-8004):** agent **#10171** in the registry `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` on Celo, held by Toby's wallet, registered by the Altana SDK when the first agent key was granted
+- **Agent identity (ERC-8004):** agent **#10171** in the registry `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` on Celo, held by Toby's wallet, registered by the Altana SDK when the first agent key was granted. Its registration card is [tobyagnt.vercel.app/agent.json](https://tobyagnt.vercel.app/agent.json) (name, logo, site, bot, repo)
 - **Relay:** Altana Orchestrator `0xAF140d0416A994Aebb3fA6212B16CE6700f09751`
 - **Textile FX:** live RFQ v2 key; quotes requested with Toby's wallet as taker
 

@@ -1,12 +1,12 @@
 # Toby's Agent
 
-**An AI operations manager in Telegram for Nigerian freelancers and independent managers.**
+**An operations agent in Telegram for Nigerian freelancers and independent managers.**
 Toby describes work in plain words ("Got a $1,500 job from Brand X. Ada does graphics for 60k
 naira, Tunde writes for $200"). The agent turns it into a job, onboards the team, tracks who is
 owed what, records client payments, and pays everyone on Celo in **naira (cNGN)** or **USD₮**,
 converting through **Textile FX**, but only when Toby taps Approve and Pay.
 
-**Site:** https://toby-site-omega.vercel.app · **Bot:** https://t.me/TobyAgntBot · **Evidence:** [JUDGES.md](JUDGES.md)
+**Site:** https://tobyagnt.vercel.app · **Bot:** https://t.me/TobyAgntBot · **Evidence:** [JUDGES.md](JUDGES.md)
 
 **Used for real:** toby. paid for its own launch. SOA ($8 USD₮, launch graphic), Michiie ($4 USD₮, a post on X)
 and Dayo (₦7,000 cNGN, README review) were paid on Celo mainnet from one Telegram job, details in
@@ -31,12 +31,12 @@ Built for **Agents Open for Business** (Loops House × Celo), entered in **Stabl
 
 ## Safety: who decides what
 
-The AI can read everything and record what Toby says. **It cannot approve a payee, approve a
+The agent can read everything and record what Toby says. **It cannot approve a payee, approve a
 job's rules, or move money.** For those it shows a button, and only Toby's tap acts.
 
 | Action | Authority |
 | --- | --- |
-| Draft a job; record team, amounts, payee details | The AI, from what Toby or the payee says |
+| Draft a job; record team, amounts, payee details | The agent, from what Toby or the payee says |
 | Save a payee's currency | Toby's own words (quoted as evidence) or the payee choosing |
 | Approve a payee, a job's rules, or any later change (new person, amount, wallet or currency) | Toby's button tap; changes aren't payable until approved |
 | Record a client payment | No hash: **reported**. Celo hash: checked on chain and **verified**, or refused |
@@ -52,7 +52,7 @@ a separate file the bot cannot read; the bot refuses to start if it can.
 ## How money moves
 
 ```
-Toby (Telegram) ──▶ AI agent (Claude) ──▶ job engine (rules, approvals, snapshots) ──▶ Pay tap
+Toby (Telegram) ──▶ agent (Claude) ──▶ job engine (rules, approvals, snapshots) ──▶ Pay tap
                                                                                         │
              one Altana intent, signed by the agent's capped key, tagged for Celo ◀─────┘
              ├─ naira payee:  approve USD₮ → Textile RFQ swap (exact ₦ out) → send cNGN
@@ -99,7 +99,7 @@ pays one manager's team from another's wallet.
 | `src/engine/jobs.ts` | Jobs, collaborators, obligations, client payments, payment states, audit log |
 | `src/engine/executor.ts` | Runs approved payments and records results |
 | `src/db/schema.sql` | The financial data model (SQLite) |
-| `src/agent/tools.ts` | The AI's tools over the engine; approvals and payments only as buttons |
+| `src/agent/tools.ts` | The agent's tools over the engine; approvals and payments only as buttons |
 | `src/agent/brain.ts` | Conversation loop, history, system prompt, Anthropic adapter |
 | `src/bot/main.ts` | Telegram: plain-language chat, approval/pay buttons, fallback commands |
 | `src/chain/verify.ts`, `src/chain/balance.ts` | Reads Celo: client-payment verification, wallet balances |
@@ -126,7 +126,7 @@ npx tsx scripts/poc.ts revoke       # evidence run: key pays $0.01 → owner rev
 ```
 
 **Owner key vs agent key.** Toby's owner (admin) key lives only in `.env.owner`, which only
-`setup`, `grant` and `revoke` read, at the moment they run. The bot, the AI and the payout path
+`setup`, `grant` and `revoke` read, at the moment they run. The bot, the agent and the payout path
 see only the agent's key, and the bot refuses to start if the owner's key is in its environment.
 (Older setups: `npx tsx scripts/poc.ts move-owner-key` moves it out of `.env`.)
 
@@ -157,7 +157,7 @@ say it, or it gives you an invite link so the payee picks. Ask "who do I owe?", 
 "Brand X just paid $750" any time, or "what's my balance?" (USD₮, cNGN and CELO in the payout
 wallet, and whether it covers everyone you owe; `/balance` gives the plain numbers).
 
-See [Safety: who decides what](#safety-who-decides-what) for what the AI can and can't do.
+See [Safety: who decides what](#safety-who-decides-what) for what the agent can and can't do.
 
 The slash commands still work as a fallback: `/newjob`, `/addpayee`, `/invite`, `/setpayee`,
 `/approvepayee`, `/approve`, `/received`, `/payout`, `/status`.
@@ -165,7 +165,7 @@ The slash commands still work as a fallback: `/newjob`, `/addpayee`, `/invite`, 
 ## Tests
 
 ```bash
-ATTRIBUTION_CODE=celo_test1234 npm test     # 38 tests, no network (the AI layer is tested with a scripted model)
+ATTRIBUTION_CODE=celo_test1234 npm test     # 44 tests, no network (the agent layer is tested with a scripted model)
 npm run typecheck
 ```
 

@@ -1,0 +1,18 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "toby.",
+  "description": "An operations agent for freelancers and small teams, run from one Telegram chat. toby. turns a job brief into a job, organises the people on it, collects their payment details through invite links, tracks what each person is owed and what the client has paid, and prepares the payouts. Collaborators are paid in USD₮ or in naira (cNGN, converted on Textile FX) on Celo, from the manager's Altana wallet through an agent key with a spend cap and expiry the manager sets and can revoke. Every payment waits for the manager's approval.",
+  "image": "https://tobyagnt.vercel.app/assets/toby-avatar.png",
+  "services": [
+    { "name": "web", "endpoint": "https://tobyagnt.vercel.app" },
+    { "name": "telegram", "endpoint": "https://t.me/TobyAgntBot" },
+    { "name": "source", "endpoint": "https://github.com/VibeCodeWithAce/Toby" },
+    { "name": "wallet", "endpoint": "https://explorer.altana.network/account/0x36C696e12A9343d193Dc446B76c77f601bC95cb4" }
+  ],
+  "x402Support": false,
+  "active": true,
+  "registrations": [
+    { "agentId": 10171, "agentRegistry": "eip155:42220:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432" }
+  ],
+  "supportedTrust": []
+}

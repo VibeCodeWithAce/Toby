@@ -17,10 +17,11 @@
  */
 import { mkdirSync, readFileSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
 import { privateKeyToAddress } from "viem/accounts";
-import type { Address, Hex } from "viem";
+import { encodeFunctionData, type Address, type Hex } from "viem";
 import { CELO_ADDRESSES, env, ownerKey, OWNER_FILE, requireKey } from "../src/config.js";
 import {
   adminFromKey,
+  altana,
   agentExecute,
   createAdminWallet,
   grantAgentSession,
@@ -157,6 +158,44 @@ async function main() {
       const res = await agentExecute(session(), usdtPayoutCalls({ payStep: { kind: "direct", payee, amount } }));
       console.log(`Paid ${display(amount, "USDT")} to ${payee}`);
       await report(res.transactionHash);
+      return;
+    }
+
+    case "set-agent-uri": {
+      // Points ERC-8004 agent #10171 at toby.'s own registration card (name, logo, site, bot, repo).
+      // Sent from Toby's wallet with the owner key, through Altana, so it carries our attribution tag.
+      const agentId = 10171n;
+      const uri = a1 ?? "https://tobyagnt.vercel.app/agent.json";
+      const registryAbi = [
+        { type: "function", name: "setAgentURI", stateMutability: "nonpayable", inputs: [{ name: "agentId", type: "uint256" }, { name: "newURI", type: "string" }], outputs: [] },
+        { type: "function", name: "tokenURI", stateMutability: "view", inputs: [{ name: "tokenId", type: "uint256" }], outputs: [{ type: "string" }] },
+        { type: "function", name: "ownerOf", stateMutability: "view", inputs: [{ name: "tokenId", type: "uint256" }], outputs: [{ type: "address" }] },
+      ] as const;
+      const registry = CELO_ADDRESSES.ERC8004_REGISTRY;
+      const wallet = walletAddress();
+      console.log(`1. Checking the new card resolves: ${uri}`);
+      const res = await fetch(uri);
+      if (!res.ok) throw new Error(`The card URL returned ${res.status}. Deploy the site first, then run this again.`);
+      const card = (await res.json()) as { name?: string; registrations?: { agentId: number }[] };
+      if (card.name !== "toby." || !card.registrations?.some((r) => r.agentId === 10171)) throw new Error("The card at that URL is not toby.'s card for agent #10171.");
+      console.log(`   ✅ card found: "${card.name}"`);
+      const client = celoClient();
+      const owner = await client.readContract({ address: registry, abi: registryAbi, functionName: "ownerOf", args: [agentId] });
+      if (owner.toLowerCase() !== wallet.toLowerCase()) throw new Error(`Agent #10171 is owned by ${owner}, not this wallet (${wallet}).`);
+      console.log(`2. Agent #10171 is owned by Toby's wallet ${wallet}`);
+      const before = await client.readContract({ address: registry, abi: registryAbi, functionName: "tokenURI", args: [agentId] });
+      console.log(`   current card: ${before.slice(0, 60)}…`);
+      console.log("3. Updating the card (owner key, via Altana)");
+      const admin = adminFromKey(ownerKey(), wallet);
+      const data = encodeFunctionData({ abi: registryAbi, functionName: "setAgentURI", args: [agentId, uri] });
+      const r = await altana().execute({ wallet: admin.wallet, signer: admin.signer, calls: [{ to: registry, data }], feeToken: CELO_ADDRESSES.USDT });
+      const tx = (r as { transactionHash?: Hex }).transactionHash;
+      if (r.status !== "CONFIRMED" && !tx) throw new Error(`Update did not confirm: status=${r.status}`);
+      console.log(`   ✅ https://celoscan.io/tx/${tx}`);
+      const after = await client.readContract({ address: registry, abi: registryAbi, functionName: "tokenURI", args: [agentId] });
+      console.log(`4. Registry now says: ${after}`);
+      if (tx) { const t = await checkTag(tx); console.log(`   attribution tag: ${t.tagged ? "yes " + t.codes.join(", ") : "NOT FOUND"}`); }
+      console.log("   8004scan may take a while to refresh its cached view.");
       return;
     }
 
